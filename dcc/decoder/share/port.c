@@ -3,7 +3,7 @@
 #include <avr/io.h>
 
 //#define     TWOSWITCHES_TWOSIGNALS
-#define FOUR_BLINK
+//#define FOUR_BLINK
 #if defined TWOSWITCHES_TWOSIGNALS
 port_t ports[] = {
   [0] = { init: pulsed_init,
@@ -41,6 +41,18 @@ port_t ports[] = {
 	  output: {_BV(4)},
   }, 
 };
+#elif defined TWO_SIGNALS
+port_t ports[] = {
+  [0] = { init: single_permanent_init,
+	  output: {_BV(0)},
+  },
+  [1] = { init: single_permanent_init,
+	  output: {_BV(1)},
+  },
+};
+
+
+
 #else 
 #error No Port configuration defined!
 #endif

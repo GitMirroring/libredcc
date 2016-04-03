@@ -26,7 +26,7 @@ extern port_t ports[];
 /// number of ports this decoder controls
 // extern const uint8_t NUM_PORTS;
 
-#define NUM_PORTS 4 // (sizeof(ports) / sizeof(ports[0]))
+//#define NUM_PORTS 2 // (sizeof(ports) / sizeof(ports[0]))
 #warning check that NUM_PORTS agrees with the size of ports
 
 //extern const uint8_t num_ports;
