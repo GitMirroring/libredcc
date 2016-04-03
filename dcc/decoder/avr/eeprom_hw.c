@@ -1,5 +1,5 @@
 /* 
- * Copyright 2014 André Grüning <libredcc@email.de>
+ * Copyright 2014-2016 André Grüning <libredcc@email.de>
  *
  * This file is part of LibreDCC
  *
@@ -14,18 +14,18 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with LibreDCC. If not, see <http://www.gnu.org/licenses/>.
  */
 #include <avr/eeprom_hw.h>
 #include <ba.h>
 
-#define MAKE_BA_PORTID(__addr) ( \
-				((BA_PORTADDR2ADDR_L(__addr) & 0x3F) << 0) + \
+#define MAKE_BA_PORTID(__address) ( \
+				((BA_PORTADDR2ADDR_L(__address) & 0x3F) << 0) + \
 				(BA_PREFIX << 6) +			\
 				(0 << 8) +				\
-				((BA_PORTADDR2PORT(__addr) & 0x3) << 9) + \
+				((BA_PORTADDR2PORT(__address) & 0x3) << 9) + \
 				(1 << 11) +				\
-				((BA_PORTADDR2ADDR_HNOT(__addr) & 0x7) << 12) +	\
+				((BA_PORTADDR2ADDR_HNOT(__address) & 0x7) << 12) +	\
 				(1 << 15))
 
 uint16_t port_id_eeprom[NUM_PORTS] EEMEM = {MAKE_BA_PORTID(1001), MAKE_BA_PORTID(1002)};
