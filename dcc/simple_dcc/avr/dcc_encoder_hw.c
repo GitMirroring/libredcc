@@ -53,11 +53,13 @@ ISR(TIMER2_COMPA_vect) {
 
   static uint8_t toggle = 0;
 
-#ifdef L620x
+#ifdef PLAIN
+  // output is toggled implicity
+#elif defined L620x
   PORTB ^= _BV(PB2) | _BV(PB3); // toggle outputs
-#elif MOTOR_SHIELD
+#elif defined MOTOR_SHIELD
   PORTB ^= _BV(PB4) | _BV(PB5);
-#elif XDUINO_SHIELD
+#elif defined XDUINO_SHIELD
   PORTB ^= _BV(PB0) | _BV(PB3);
 #else
 #error using unknown hardware
@@ -74,16 +76,20 @@ ISR(TIMER2_COMPA_vect) {
 inline static void dcc_signal_off() {
 
   TCCR2B = 0; // timer off
-#ifdef L620x
-  PORTB &= ~ _BV(PB0); // enable off
-#elif MOTOR_SHIELD
-  PORTB &= ~ _BV(PB3);
-  PORTD &= ~ _BV(PD3);
-#elif XDUINO_SHIELD
-  PORTB &= ~ _BV(PB1);
-#else
+ 
+#ifdef PLAIN
   // switch the output OCR2A to zero for the sake of strange boosters:
   PORTB &= ~ _BV(PB3);
+#elif defined  L620x
+  PORTB &= ~ _BV(PB0); // enable off
+#elif defined MOTOR_SHIELD
+  PORTB &= ~ _BV(PB3); // endable off?
+  PORTD &= ~ _BV(PD3);
+#elif defined XDUINO_SHIELD
+  PORTB &= ~ _BV(PB1); // endable off
+#else
+  #error Unkown hardware -- or just using the toggling output?
+  
 #endif
 
 #ifdef SHORTCUT
@@ -92,7 +98,7 @@ inline static void dcc_signal_off() {
   //! \todo do I need to clear the flag here as well?
 #endif
 
- }
+}
 
 
 //* flag for synchronisation in commit_packet
@@ -170,13 +176,15 @@ void dcc_on() {
 		      // been processed before the switch on -- or
 		      // will be processed after it.
 
-#ifdef L620x
+#if defined PLAIN
+  // pass
+#elif defined L620x
   PORTB |= _BV(PB0); // enable on
-#elif MOTOR_SHIELD
+#elif defined MOTOR_SHIELD
   PORTB |= _BV(PB3);
   PORTD |= _BV(PD3);
-#elif XDUINO_SHIELD
-  PORTB |= _BV(PB1);
+#elif defined XDUINO_SHIELD
+  PORTB |= _BV(PB1); // enable on
 #else
 #error undefined hardware
 #endif
@@ -228,32 +236,33 @@ void emergency_dcc_off() {
 void init_encoder() __attribute__((naked)) __attribute__((section(".init8")));
 void init_encoder() {
 
+  TCCR2A = _BV(WGM21); // CTC mode.
 #ifdef L620x
-  TCCR2A = _BV(WGM21); 
   // we use pin PB0 as enable signal, and PB2 and PB3 as DCC outputs with opposite logic:
   PORTB &= ~(_BV(PB0) | _BV(PB2)); // switch off
   PORTB |= _BV(PB3); // switch on
   DDRB |= (_BV(PB0) | _BV(PB2) | _BV(PB3)); // make output
-#elif MOTOR_SHIELD
-  TCCR2A = _BV(WGM21); 
+#elif defined MOTOR_SHIELD
   // we use pin PB3 and PD3 as enable signal, and PB4 and PB5 as DCC with the same logic:
   PORTB &= ~(_BV(PB3) | _BV(PB4)) | _BV(PB5); // switch off
   PORTD &= ~ _BV(PD3);
   DDRB |= _BV(PB3) | _BV(PB4) | _BV(PB5); // make output
   DDRD |= _BV(PD3);
-#elif XDUINO_SHIELD
+#elif defined XDUINO_SHIELD
+  // we use PB1 as enable signal, and PB0 and PB3 as DCC outputs with opposite logic
   PORTB &= ~(_BV(PB0) | _BV(PB1)); // init off
   PORTB |= _BV(PB3); // init on
   DDRB |= _BV(PB0) | _BV(PB3) | _BV(PB1); // make output
-#else // PLAIN
-  // we use OC2A pin = PB3 as output for the dcc signal.
-  TCCR2A = _BV(COM2A0) | _BV(WGM21); // toggle OC2A on compare match and CTC mode.
-
+#elif defined PLAIN
+  // we use PB3 as the output automatiicaly toggle by a Compare Match. No enable.
+  TCCR2A |= _BV(COM2A0) ; // toggle OC2A pin (PB3) on compare match  
   PORTB &= ~ _BV(PB3);
   DDRB |=  _BV(PB3); // make OC2A/PB3 output, we do not know which
 		     // value it has initially, but we do not care for
 		     // DCC, but for the sake of strange boosters, we
 		     // set it to zero.
+#else
+  #error Unknown Hardware!
 #endif
 
   OCR2A = ONE_TICKS; //ONE_TICKS; // should be 116 with the current settings

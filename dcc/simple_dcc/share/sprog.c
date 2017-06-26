@@ -1,5 +1,5 @@
 /* 
- * Copyright 2015,2016 André Grüning <libredcc@email.de>
+ * Copyright 2015,2016,2017 André Grüning <libredcc@email.de>
  *
  * This file is part of LibreDCC
  *
@@ -33,25 +33,16 @@
     - "?": Replay with version information.
     
     programming:
-<<<<<<< HEAD:dcc/simple_dcc/simple_dcc.c
-    - "C" -- direct bit mode programming -- implementation not implemented, we execute direct programming
-    - "V" -- obsolete (but required by NMRA) -- implementation not implemented, we execute direct programming
+    - "C" -- direct bit mode programming -- not implemented, we execute direct mode programming instead
+    - "V" -- obsolete (but required by NMRA) -- not implemented, we execute direct programming
 
     extensions:
 
     - "M" -- direct mode programming (ie CVs are programmed direct)
-
-=======
-    - "C" -- direct mode programming -- write only
-    - "V" -- obsolete (but required by NMRA) -- not planned to implement.
-
-    extensions:
-
-    - "M" -- direct mode programming (ie CVs are programmed direct) --
-    to be implemented
-
     - "Q" -- exit. 
->>>>>>> unix:dcc/simple_dcc/share/sprog.c
+    - "H" -- show help (ie list of all commands) -- to be implemented:
+    - "?" -- as "H"
+
 
 */
 
@@ -302,7 +293,8 @@ void sprog() {
 	break;
       case 'Q':
 	dcc_off();
-	FPUTL("Exiting.", stdout); 
+	FPUTL("Exiting.", stdout);
+	// todo: wait here until all chars from the USART queue have been transmitted. -- or add a hook to exit for the usart part?
 	exit(0);
 	break;
       case '?':
@@ -313,6 +305,7 @@ void sprog() {
 	// output status -- to be done
 	FPUTL(OK,stdout); 
 	break;
+      case 'H': // to be implemented
       default:
 	fputs("Unknown Command: <", stdout); 
 	fputc(cmd[0], stdout);
