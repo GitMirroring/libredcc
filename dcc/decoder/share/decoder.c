@@ -33,15 +33,15 @@
 #include <share/defs.h>
 #include <stdint.h>
 #include <dcc.h>
-#include <arch/eeprom_hw.h>
-#include <arch/error.h>
+#include <avr/eeprom_hw.h>
+#include <avr/error.h>
 #include <share/io.h>
 
 #include "decoder.h"
 #include <share/bitqueue.h>
-#include <arch/io_hw.h> // for io_tick(), acknowledge_io_tick
+#include <avr/io_hw.h> // for io_tick(), acknowledge_io_tick
 
-#include <arch/reset.h>
+#include <avr/reset.h>
 #include <share/port.h>
 
 #ifdef __AVR

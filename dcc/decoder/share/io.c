@@ -30,7 +30,7 @@
 
 #include <share/io.h>
 #include <share/port.h>
-#include <arch/io_hw.h> // for get_progbutton
+#include <avr/io_hw.h> // for get_progbutton
 #include <share/port.h>
 
 

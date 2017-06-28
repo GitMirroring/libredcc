@@ -1,6 +1,6 @@
 #include <share/switch.h>
 #include <share/port.h>
-#include <arch/io_hw.h>
+#include <avr/io_hw.h>
 
 /// initialise a pair of ports
 static inline void pair_init(const uint8_t this) {

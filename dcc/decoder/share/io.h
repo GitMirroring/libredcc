@@ -20,7 +20,7 @@
 #define IOIO_H
 
 #include <stdint.h>
-#include <arch/chip.h>
+#include <avr/chip.h>
 /**
  * counts the number of button presses of programme button 
  */

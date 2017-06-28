@@ -39,7 +39,7 @@
  */
 
 #include <share/compose_packet.h>
-#include <arch/error.h>
+#include <avr/error.h>
 
 #ifdef DEBUG
 //#include <avr/io.h>
