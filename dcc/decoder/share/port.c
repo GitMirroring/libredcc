@@ -43,6 +43,18 @@ port_t ports[] = {
 	  output: {_BV(4)},
   }, 
 };
+#elif defined TWO_SIGNALS
+port_t ports[] = {
+  [0] = { init: single_permanent_init,
+	  output: {_BV(0)},
+  },
+  [1] = { init: single_permanent_init,
+	  output: {_BV(1)},
+  },
+};
+
+
+
 #else 
 #error No Port configuration defined!
 #endif

@@ -1,16 +1,16 @@
 # Version: $Id: Makefile 1265 2013-05-04 21:45:24Z ag0015 $
 
-# MCU_TARGET = attiny25
-# DEVICE = /dev/ttyUSB0
-# PROGRAMMER = buspirate
-# F_CPU = 8000000
-# CHIP = t25
-
-MCU_TARGET = attiny45
+MCU_TARGET = attiny25
 DEVICE = /dev/ttyUSB0
 PROGRAMMER = buspirate
 F_CPU = 8000000
-CHIP = t45
+CHIP = t25
+
+# MCU_TARGET = attiny45
+# DEVICE = /dev/ttyUSB0
+# PROGRAMMER = buspirate
+# F_CPU = 8000000
+# CHIP = t45
 
 # default settings:
 ARCH ?= avr
@@ -42,16 +42,10 @@ INCLUDE_DIR = -I . -I .. -I ../../include -I ../../../include
 LIB_DIR = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARGET)
 # could I get those automatically?
 #LIBS = -ldcc -luart
-SYMBOLS = -D F_CPU=$(F_CPU) #-D DEBUG=5 
-
-
-
-
-
+SYMBOLS = -D TWO_SIGNALS=1 -D NUM_PORTS=2 -D F_CPU=$(F_CPU) #-D DEBUG=5 
 
 OPTIMIZE = -O3
 #OPTIMIZE = -O0        -fsee        -fsection-anchors        -mno-long-calls        -mno-longcall
-
 
 DEFS =
 
@@ -135,6 +129,9 @@ hex: $(PRG).hex
 upload: all
 #	avrdude -p $(CHIP) -c $(PROGRAMMER) -P $(DEVICE) -Ueeprom:w:$(PRG)_eeprom.hex
 	avrdude -p $(CHIP) -c $(PROGRAMMER) -P $(DEVICE) -Uflash:w:$(PRG).elf  #-Uflash:w:$(PRG).elf 
+
+eeprom: all
+	avrdude -p $(CHIP) -c $(PROGRAMMER) -P $(DEVICE) -Ueeprom:w:$(PRG)_eeprom.hex
 
 lfuse: all
 	avrdude -p $(CHIP) -c $(PROGRAMMER) -P $(DEVICE) -Ulfuse:w:$(PRG).elf  #-Uflash:w:$(PRG).elf -Ueeprom:w:$(PRG).elf

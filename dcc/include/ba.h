@@ -52,13 +52,11 @@ typedef union  {
 /**
  * @returns true if packet is a basic accessory packet and 0 otherwise. [NMRA3], Section D
  * Assumes packet has a length of at least 1.
- * 
  */
 #define is_ba_packet(__packet)  ( ( (__packet).pp.ba.prefix == BA_PREFIX) && \
 				  ( (__packet).len == BA_PACKET_LEN) && \
 				  ( (__packet).pp.ba.one))
 
-/// could also be implemented as a macro
 /**
  * checks whether packet is a basic accessory command and if it is, returns its 9bit address. Returns zero if it isnt not a BA address. Address zero is reserved for...
  * commented out because of c++ error */
@@ -66,7 +64,7 @@ typedef union  {
 // uint16_t get_ba_address(const dcc_packet*  const packet);
 
 // man kopennte auch gleich den adjacenten teil mit konstanten bits hier integrieren, oder?
-// portaddress ist gemain wie im p50ax protocol verstanden.
+// portaddress ist gemeint wie im p50ax protocol verstanden.
 // das NRMA document ueber CV for accessory spricht auch keine Eindeutige sprache...
 // es nennt "output address" was ich hier "port address" nenne.
 // wir schneiden ueberzaehlige bits nicht ab, sondern vertrauen, dass die aufnehmende bitstruct passend zurecht geschnitten ist.  
@@ -77,7 +75,7 @@ typedef union  {
 /*! extracts the address information of a ba command as a uint16_t
   without really calculating the address. Useful for checking an
   address match in dcc ba decoders. 
-  \todo define a #define instead of BV(8) or is ths even the same as
+  \todo define a #define instead of BV(8) or is this even the same as
   the ba.on bit? */
 #define BA_PORTID(__packet) ((__packet).pp.packet2 & ~(_BV(8))) // it is two 
 

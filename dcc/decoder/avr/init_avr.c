@@ -1,5 +1,5 @@
 /* 
- * Copyright 2014,2015,2016 André Grüning <libredcc@email.de>
+ * Copyright 2014-2016 André Grüning <libredcc@email.de>
  *
  * This file is part of LibreDCC
  *
@@ -20,10 +20,14 @@
 /** \file
  */
 
+#include <avr/io_hw.h>
 #include <avr/io.h>
+#include <share/io.h>
 #include <avr/sleep.h>
 #include <avr/power.h>
-#include "chip.h"
+#include <avr/chip.h>
+//#include <share/port.h>
+
 
 #if 0
 FUSES = {
@@ -68,7 +72,7 @@ void exit(int retval) {
 
 /*! to be executed before any setup of the individual modules.
   essentially does some clean up after the Arduino bootloader and
-  switches off all devices
+  switches off all devices. Variavles must be initialised when calling this.
 */
 void init_avr() __attribute__((naked)) __attribute__((section(".init5"))); 
 void init_avr() {
@@ -78,4 +82,29 @@ void init_avr() {
   // interrupt:  
   EECR &= ~(_BV(EERIE));
   power_all_disable(); // to save as much power as possible.
+
+    // to allow entering progmode at power on if we have few pins and do not want to sacrifice the reset pin:
+#ifdef HELPERPIN
+#ifdef HELPERLOW 
+#warning Assumning helper input is low in inactive state
+  // if high then button is depressed (because external circuit pulls it down) 
+  if (PINx(IOPORT) & _BV(HELPERPIN)) { 
+    INCR(button_count, NUM_PORTS);
+    while (PINx(IOPORT) & _BV(HELPERPIN)) {} // wait for button release
+  }
+#else // helper input is high in inactive state
+#warning Assuming helper input is high in inactive state
+  // if low then button is depressed (because external circuit or internal pull-up pulls it up)
+  PORTx(IOPORT) |= _BV(HELPERPIN); // pull up on
+  //nop(); // wait one clock cycle for effect of output manipulation to propagate to input latch.
+  if (! (PINx(IOPORT) & _BV(HELPERPIN))) { 
+    INCR(button_count, NUM_PORTS);
+    while (! ((PINx(IOPORT) & _BV(HELPERPIN)))) {} // wait for button release
+  }
+  PORTx(IOPORT) &= ~_BV(HELPERPIN); // pull up off, restore state as after reset.
+#endif
+   #warning Using HELPERPIN as reset button
+#endif
+
+
 }
