@@ -1,5 +1,5 @@
 /* 
- * Copyright 2014 André Grüning <libredcc@email.de>
+ * Copyright 2014, 2017 André Grüning <libredcc@email.de>
  *
  * This file is part of LibreDCC
  *
@@ -44,11 +44,16 @@ extern "C" {
   ///  write a char to the uart -- blocking if buffer is full.
   void uart_putc_blocking(const uint8_t byte);
 
-  /// returns currently available (ie free) bytes in the uart transmission buffer.
+  /// @returns currently available (ie free) bytes in the uart transmission buffer.
   uint8_t uart_tx_free();
 
-  /// returns currently available (ie received) bytes in the uart receiver buffer.
+  /// @returns currently available (ie received) bytes in the uart receiver buffer.
   uint8_t uart_rx_received();
+
+  /// @return true if there are no chars to be send in the tx buffer.
+  uint8_t uart_tx_done();
+
+
 
   //! file structure for the UART using the bloc
   extern FILE uart;

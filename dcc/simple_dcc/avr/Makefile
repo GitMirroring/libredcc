@@ -14,7 +14,7 @@ OPTIMIZE = -O2
 
 DEFS = -D F_CPU=16000000 -D DEBUG=5 -D XDUINO_SHIELD=1 #-D PLAIN=1 #  #-D MOTOR_SHIELD # #-D L620x=1 
 INCLUDE_DIRS = -I ../../include -I ../../../include
-LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU) -L ../../../lib/$(ARCH) #/$(MCU) should also be with uar
+LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU) -L ../../../lib/$(ARCH)/$(MCU) 
 
 CXX = avr-g++
 CC = avr-gcc

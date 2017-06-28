@@ -1,5 +1,5 @@
 /* 
- * Copyright 2014, 2016 André Grüning <libredcc@email.de>
+ * Copyright 2014, 2016, 2017 André Grüning <libredcc@email.de>
  *
  * This file is part of LibreDCC
  *
@@ -43,68 +43,41 @@
 #define ZERO_TICKS (2*ONE_TICKS)
 
 /**
-   ISR that generates the DCC signal on pin XX. It queries next_bit to see whether it needs to encode a 0 or 1 bit next.
-   It uses timer 2 mode XXX, so that the OCR2A pin toggles each time
+   ISR that generates the DCC signal on pin XX. It queries next_bit to
+   see whether it needs to encode a 0 or 1 bit next. 
+   It uses timer 2 mode CTC, so that the OCR2A pin toggles each time
    the interrupt is called. We then only set a new period duration
-   every second time as the DCC signal consists of a logical 0 follow
-   by a logical 1 of the same duration (or the other way round) 
+   every second time as the DCC signal consists of a logical 0
+   followed by a logical 1 of the same duration (or the other way
+   round).
  */
-ISR(TIMER2_COMPA_vect) {
+ISR(TIMERx_COMPA_vect(DCC_TIMER)) {
 
   static uint8_t toggle = 0;
 
-#ifdef PLAIN
-  // output is toggled implicity
-#elif defined L620x
-  PORTB ^= _BV(PB2) | _BV(PB3); // toggle outputs
-#elif defined MOTOR_SHIELD
-  PORTB ^= _BV(PB4) | _BV(PB5);
-#elif defined XDUINO_SHIELD
-  PORTB ^= _BV(PB0) | _BV(PB3);
-#else
-#error using unknown hardware
-#endif
-
+  toggle_dcc();
   toggle++;
   
   // do only every second time:
   if((toggle & 0x1) == 0) {
-    OCR2A = next_bit() ? ONE_TICKS : ZERO_TICKS;
+    OCRxA(DCC_TIMER) = next_bit() ? ONE_TICKS : ZERO_TICKS;
   }
 }
 
 inline static void dcc_signal_off() {
 
-  TCCR2B = 0; // timer off
+  TCCRxB(DCC_TIMER) = 0; // timer off
+  disable_dcc_signal();
  
-#ifdef PLAIN
-  // switch the output OCR2A to zero for the sake of strange boosters:
-  PORTB &= ~ _BV(PB3);
-#elif defined  L620x
-  PORTB &= ~ _BV(PB0); // enable off
-#elif defined MOTOR_SHIELD
-  PORTB &= ~ _BV(PB3); // endable off?
-  PORTD &= ~ _BV(PD3);
-#elif defined XDUINO_SHIELD
-  PORTB &= ~ _BV(PB1); // endable off
-#else
-  #error Unkown hardware -- or just using the toggling output?
-  
-#endif
-
 #ifdef SHORTCUT
   //! disable short cut interrupt.
   EIMSK &= ~ _BV(INT0); // check with ATmel manual how often
   //! \todo do I need to clear the flag here as well?
 #endif
-
 }
 
-
-//* flag for synchronisation in commit_packet
+//! flag for synchronisation in commit_packet
 volatile uint8_t flag = 0;
-
-
 
 
 /** checks flag whether ISR is still busy with packet. To be called
@@ -115,8 +88,6 @@ volatile uint8_t flag = 0;
 static inline uint8_t busy_with_last_packet() {
   return flag;
 }
-
-
 
 
 /*! 
@@ -137,8 +108,6 @@ void dcc_off() {
   
   dcc_signal_off();
 }
-
-
 
 
 /*! switches dcc signal generation on.
@@ -167,7 +136,9 @@ void dcc_on() {
 
 #endif
 
-  TCCR2B = _BV(CS21); // prescaler 8 and start timer (and part of CTC
+
+  // start timer with prescaler 8 
+  TCCRxB(DCC_TIMER) = PRESCALER_8(DCC_TIMER); 
 		      // mode -- what happens if we get a short-cut
 		      // interrupt just now -- we really have to check
 		      // the level of the signal, not the edge!
@@ -175,28 +146,16 @@ void dcc_on() {
 		      // interrupt -- so that an shortcut has either
 		      // been processed before the switch on -- or
 		      // will be processed after it.
+  enable_dcc_signal();
 
-#if defined PLAIN
-  // pass
-#elif defined L620x
-  PORTB |= _BV(PB0); // enable on
-#elif defined MOTOR_SHIELD
-  PORTB |= _BV(PB3);
-  PORTD |= _BV(PD3);
-#elif defined XDUINO_SHIELD
-  PORTB |= _BV(PB1); // enable on
-#else
-#error undefined hardware
-#endif
-  
-  #ifdef SHORTCUT
+#ifdef SHORTCUT
 
-  sei();
+    sei();
 
   // and now normally commit another idle packet, but following in the rules:
   commit_packet(&idle_packet);
 
-  #endif
+#endif
 
 }
 
@@ -236,36 +195,22 @@ void emergency_dcc_off() {
 void init_encoder() __attribute__((naked)) __attribute__((section(".init8")));
 void init_encoder() {
 
-  TCCR2A = _BV(WGM21); // CTC mode.
-#ifdef L620x
-  // we use pin PB0 as enable signal, and PB2 and PB3 as DCC outputs with opposite logic:
-  PORTB &= ~(_BV(PB0) | _BV(PB2)); // switch off
-  PORTB |= _BV(PB3); // switch on
-  DDRB |= (_BV(PB0) | _BV(PB2) | _BV(PB3)); // make output
-#elif defined MOTOR_SHIELD
-  // we use pin PB3 and PD3 as enable signal, and PB4 and PB5 as DCC with the same logic:
-  PORTB &= ~(_BV(PB3) | _BV(PB4)) | _BV(PB5); // switch off
+  TCCRxA(DCC_TIMER) = CTC_MODE(DCC_TIMER);
+  
+  PORTx(DCC_PORT) &= ~(DCC_PINS | ENABLE_PINS); // switch off
+  PORTx(DCC_PORT) |= DCC_NOT_PINS; // switch on
+  DDRx(DCC_PORT) |= DCC_PINS | DCC_NOT_PINS | ENABLE_PINS; // make output
+
+#if defined MOTOR_SHIELD
+  // if we have a second motor output
   PORTD &= ~ _BV(PD3);
-  DDRB |= _BV(PB3) | _BV(PB4) | _BV(PB5); // make output
   DDRD |= _BV(PD3);
-#elif defined XDUINO_SHIELD
-  // we use PB1 as enable signal, and PB0 and PB3 as DCC outputs with opposite logic
-  PORTB &= ~(_BV(PB0) | _BV(PB1)); // init off
-  PORTB |= _BV(PB3); // init on
-  DDRB |= _BV(PB0) | _BV(PB3) | _BV(PB1); // make output
 #elif defined PLAIN
-  // we use PB3 as the output automatiicaly toggle by a Compare Match. No enable.
-  TCCR2A |= _BV(COM2A0) ; // toggle OC2A pin (PB3) on compare match  
-  PORTB &= ~ _BV(PB3);
-  DDRB |=  _BV(PB3); // make OC2A/PB3 output, we do not know which
-		     // value it has initially, but we do not care for
-		     // DCC, but for the sake of strange boosters, we
-		     // set it to zero.
-#else
-  #error Unknown Hardware!
+  // we use PB3 as the output automatically toggled by a Compare Match. 
+  TCCRxA(DCC_TIMER) |= _BV(COMxA0(DCC_TIMER)) ; // toggle OC2A pin (PB3) on compare match  
 #endif
 
-  OCR2A = ONE_TICKS; //ONE_TICKS; // should be 116 with the current settings
+  OCRxA(DCC_TIMER) = ONE_TICKS; // should be 116 with the current settings
 						   // for a one as the
 						   // default with
 						   // 58us duration
@@ -274,10 +219,10 @@ void init_encoder() {
 						   // -- so fits into
 						   // the register!
 
-  TIMSK2 = _BV(OCIE2A); // enable interrupt for compare match A
+  TIMSKx(DCC_TIMER) = _BV(OCIExA(DCC_TIMER)); // enable interrupt for compare match A
 
   // for a clean start
-  TCCR2B = 0;
+  TCCRxB(DCC_TIMER) = 0;
 }
 
 #ifdef SHORTCUT
@@ -350,7 +295,7 @@ void commit_packet(const dcc_packet* const new_packet) {
 
   //! \return true (power_on) if we are currently generating a dcc signal, otherwise power_off
 uint8_t is_dcc_on() {
-  return (TCCR2B != 0);
+  return (TCCRxB(DCC_TIMER) != 0);
 }
 
 

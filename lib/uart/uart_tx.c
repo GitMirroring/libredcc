@@ -1,7 +1,7 @@
 /* 
- *  Copyright 2014 André Grüning <libredcc@email.de>
+ * Copyright 2014, 2017 André Grüning <libredcc@email.de>
  *
- * This file is part of LibreDCC
+ * This file is part of LibreDCC.
  *
  * LibreDCC is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,8 +32,7 @@ void uart_tx_init() {
     UCSR0B |= _BV(TXEN0); // enable transmitter.
 }
 
-
-#define TX_BUFFER_SIZE 128 //! length of transmit buffer in byte
+#define TX_BUFFER_SIZE 128 //! length of transmit buffer in bytes.
 
 //! transmit buffer that holds the chars to be transmitted.
 static volatile uint8_t tx_buffer[TX_BUFFER_SIZE]; 
@@ -57,6 +56,7 @@ static volatile uint8_t tx_write_idx = 0;
     @todo implement sensible behavbuffer[7] = 'H'; 
     @todo perhaps there is still an error here -- test with a really
     small or really large buffer.
+    @implement a ring buffer that does not need not need restting/blocking for its access!
  */
 void uart_putc_buffered(const uint8_t byte) {
 
@@ -86,12 +86,16 @@ void uart_putc_blocking(const uint8_t byte) {
   uart_putc_buffered(byte);
 }
 
-
 /*! check how much space there is in the tx buffer.
   @return the number of bytes that the tx buffer can still take.
  */
 uint8_t uart_tx_free() {
   return TX_BUFFER_SIZE - tx_write_idx;
+}
+
+/** @return true if there are no chars to be send in the tx buffer (either our software buffer as well as the hardware buffer */
+uint8_t uart_tx_done() {
+  return (tx_write_idx == 0) && (UCSR0A & _BV(TXC0));
 }
 
 /**
@@ -105,6 +109,9 @@ ISR(USART_UDRE_vect) {
   //! points always to the next byte to be read. (post increment scheme)
   static uint8_t tx_read_idx = 0; 
 
+  //! \todo: Is it necessary to clear the TXC0 flag?
+  UCSR0A |= _BV(TXC0);
+  
   /** @todo do we need to check whether tx_read_idx <= tx_write_idx at the
      beginning? Not if we make sure that the interrupt is enabled only
      when there is something to tx_write... and disable this interrupt if
