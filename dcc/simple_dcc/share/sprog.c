@@ -299,7 +299,7 @@ void sprog() {
 	// part?
 	// send eof char to indicate we are done.
 	fputc(EOF, stdout);
-	do {} while (!uart_tx_done());
+	while (!uart_tx_done());
 	exit(0);
 	break;
       case '?':

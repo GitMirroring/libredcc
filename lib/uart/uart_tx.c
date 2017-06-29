@@ -93,7 +93,8 @@ uint8_t uart_tx_free() {
   return TX_BUFFER_SIZE - tx_write_idx;
 }
 
-/** @return true if there are no chars to be send in the tx buffer (either our software buffer as well as the hardware buffer */
+/** @return true if there are no chars to be send in the tx buffer (either our software buffer as well as the hardware buffer 
+@todo: does this really wait until software and hardware buffers are empty? */
 uint8_t uart_tx_done() {
   return (tx_write_idx == 0) && (UCSR0A & _BV(TXC0));
 }

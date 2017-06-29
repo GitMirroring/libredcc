@@ -8,10 +8,13 @@
 #define DCC_PORT B
 
 //! timer for dcc timings
-#define DCC_TIMER 2
+#define DCC_TIMER 0
 
 #ifdef PLAIN
 // pin DCC PB3 is selected implicitly -- same as ENABLE_PINS
+#if DCC_TIMER != 2
+#error We have to have timer 2 as this toggles PB3 implicitly
+#endif
 #define ENABLE_PINS _BV(PB3)
 #define DCC_PINS 0
 #define DCC_NOT_PINS 0
