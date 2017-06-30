@@ -22,15 +22,15 @@
 /** @file
     Header file for communication with the UART.
 */
-
-
 #include <stdio.h>
-//#include <avr/io.h>
-
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+
+  /// which uart to use?
+#define UART 0
 
   /**
    * read a char from the uart. It blocks if buffer is empty. 
@@ -52,8 +52,6 @@ extern "C" {
 
   /// @return true if there are no chars to be send in the tx buffer.
   uint8_t uart_tx_done();
-
-
 
   //! file structure for the UART using the bloc
   extern FILE uart;

@@ -17,7 +17,9 @@
  * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+
 #include <uart.h>
+#include <avr/avrutil.h>
 #include <avr/interrupt.h>
 
 /*! This file contains functions to transmit bytes over the AVR uart. It implements a send buffer, where characters are stored, and then subsequently send to the UART proper in an ISR.
@@ -29,7 +31,7 @@
  */
 void uart_tx_init() __attribute__((naked)) __attribute__((section(".init8"))); 
 void uart_tx_init() {
-    UCSR0B |= _BV(TXEN0); // enable transmitter.
+  UCSRxB(UART) |= _BV(TXENx(UART)); // enable transmitter.
 }
 
 #define TX_BUFFER_SIZE 128 //! length of transmit buffer in bytes.
@@ -70,7 +72,7 @@ void uart_putc_buffered(const uint8_t byte) {
   else { 
     tx_buffer[tx_write_idx++] = byte;
     // indicate that we have something to tx in case the USART_UDRE was disabled in ISR()
-    UCSR0B |= _BV(UDRIE0); 
+    UCSRxB(UART) |= _BV(UDRIEx(UART)); 
   }
   sei(); 
 }
@@ -96,7 +98,7 @@ uint8_t uart_tx_free() {
 /** @return true if there are no chars to be send in the tx buffer (either our software buffer as well as the hardware buffer 
 @todo: does this really wait until software and hardware buffers are empty? */
 uint8_t uart_tx_done() {
-  return (tx_write_idx == 0) && (UCSR0A & _BV(TXC0));
+  return (tx_write_idx == 0) && (UCSRxA(UART) & _BV(TXCx(UART)));
 }
 
 /**
@@ -105,26 +107,26 @@ uint8_t uart_tx_done() {
  * the UDR (uart data register ready) interrupt is enabled.
  * Take the bytes to send from the tx buffer.
  */
-ISR(USART_UDRE_vect) {
+ISR(USARTx_UDRE_vect(UART)) {
 
   //! points always to the next byte to be read. (post increment scheme)
   static uint8_t tx_read_idx = 0; 
 
   //! \todo: Is it necessary to clear the TXC0 flag?
-  UCSR0A |= _BV(TXC0);
+  UCSRxA(UART) |= _BV(TXCx(UART));
   
   /** @todo do we need to check whether tx_read_idx <= tx_write_idx at the
      beginning? Not if we make sure that the interrupt is enabled only
      when there is something to tx_write... and disable this interrupt if
      there is nothing to tx_write  */  
-  UDR0 = tx_buffer[tx_read_idx++];
+  UDRx(UART) = tx_buffer[tx_read_idx++];
   
   // we disable the UDRIE (ourselves) if there is nothing more to send currently
   // and at the same time reset the buffer:
   // should we perhals disable UDRIE in the setup? Can it be that is enabled for the Arduino board?
   // We could also do this check at the beginning of this IRS -- would not change the runtime.
   if(tx_read_idx >= tx_write_idx) {
-    UCSR0B &= ~(_BV(UDRIE0));
+    UCSRxB(UART) &= ~(_BV(UDRIEx(UART)));
     tx_read_idx = 0;
     tx_write_idx = 0;
     //! \todo like the bit buffer I should also check here to what depth the buffer is actually used

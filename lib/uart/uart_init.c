@@ -19,8 +19,10 @@
  *
  */
 
+#include <uart.h>
 #include <avr/io.h>
 #include <avr/power.h>
+#include <avr/avrutil.h>
 
 /** initialises the UART. The baudrate is hardcoded at compile time to
     the value of macro BAUD. If BAUD is undefined, the default is
@@ -55,14 +57,14 @@ void uart_init() {
   // This include defines the macros used below to calculate the baud rate
 #include <util/setbaud.h>
   
-  UBRR0H = UBRRH_VALUE;
-  UBRR0L = UBRRL_VALUE;
+  UBRRxH(UART) = UBRRH_VALUE;
+  UBRRxL(UART) = UBRRL_VALUE;
 
 #if USE_2X
-  UCSR0A |= _BV(U2X0);
+  UCSRxA(UART) |= _BV(U2Xx(UART));
 #else
-  UCSR0A &= ~(_BV(U2X0));
+  UCSRxA(UART) &= ~(_BV(U2Xx(UART)));
 #endif
 
-  UCSR0C = _BV(UCSZ01) | _BV(UCSZ00) | _BV(USBS0); // 8bit, 2stop, no partity
+  UCSRxC(UART) = _BV(UCSZx1(UART)) | _BV(UCSZx0(UART)) | _BV(USBSx(UART)); // 8bit, 2stop, no partity
 }

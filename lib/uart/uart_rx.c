@@ -20,6 +20,8 @@
 
 #include <avr/interrupt.h>
 #include <string.h>
+#include <uart.h>
+#include <avr/avrutil.h>
 
 /** 
  * initialises the UART for sending.
@@ -41,10 +43,11 @@ void init_uart_rx() {
   /*! @todo  is the below redundant or was it only necessarey because of the arduino bootloader?
     setup RXD0 pin (doubling as PORTD0, PD0) */
   PORTD &= ~(_BV(PD0)); 
-  DDRD &= ~(_BV(PD0)); 
+  DDRD &= ~(_BV(PD0));
+  #warning check the above!
 	     
   // enable reciever and enable the receive interrupt:
-  UCSR0B |= _BV(RXEN0) | _BV(RXCIE0);
+  UCSRxB(UART) |= _BV(RXENx(UART)) | _BV(RXCIEx(UART));
 }
 
 //! length of receiver buffer
@@ -61,17 +64,17 @@ volatile static uint8_t rx_write_idx = 0;
 
  \todo improve dealing with buffer overruns.
 */
-ISR(USART_RX_vect) {
+ISR(USARTx_RX_vect(UART)) {
 
   // is there still space in the receiver buffer?
   if(rx_write_idx >= RX_BUFFER_LEN) {
     // no space left
     rx_buffer[RX_BUFFER_LEN-1] = '$'; // marker that we had a buffer overflow. // only for debugging
-    UCSR0B &= ~ (_BV(RXCIE0)); // disable the receiver (ourselves) until we are reenabled when the buffer has been cleared.
+    UCSRxB(UART) &= ~ (_BV(RXCIEx(UART))); // disable the receiver (ourselves) until we are reenabled when the buffer has been cleared.
   }
   else {
     // there is still space in the receive buffer.
-    rx_buffer[rx_write_idx++] = UDR0;
+    rx_buffer[rx_write_idx++] = UDRx(UART);
   }
 }
 
@@ -128,7 +131,7 @@ static inline void uart_rx_tidy_buffer() {
     if(rx_read_idx >= rx_write_idx) { 
       rx_write_idx = 0;
       rx_read_idx = 0;
-      UCSR0B |=  _BV(RXCIE0); // re-enable receiver interrupt, in case
+      UCSRxB(UART) |=  _BV(RXCIEx(UART)); // re-enable receiver interrupt, in case
 			      // it was disabled as we had reached the
 			      // end of the buffer  
     }
