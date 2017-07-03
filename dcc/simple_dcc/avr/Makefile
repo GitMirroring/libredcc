@@ -1,6 +1,7 @@
 # Arduino micro
 # MCU_TARGET = atmega32u4
 # CHIP = m32u4
+# PROGRAMMER = avr109
 
 # normal Arduino:
 ARCH ?= avr
@@ -8,6 +9,7 @@ MCU_TARGET ?= atmega328p
 DEVICE ?= /dev/ttyACM0
 CHIP ?= m328p
 F_CPU ?= 16000000
+PROGRAMMER ?= 
 
 
 PRG = simple_dcc
@@ -89,7 +91,7 @@ ehex: $(PRG)_eeprom.hex
 
 # Rules for Uploading to the Arduino board:
 upload: all
-	avrdude -p $(CHIP) -c arduino -P $(DEVICE) -Uflash:w:$(PRG).hex
+	avrdude -p $(CHIP) -c $(PROGRAMMER) -P $(DEVICE) -Uflash:w:$(PRG).hex
 
 upload2: all
-	avrdude -p $(CHIP) -c arduino -P /dev/ttyACM1 -Uflash:w:$(PRG).hex
+	avrdude -p $(CHIP) -c $(PROGRAMMER) -P /dev/ttyACM1 -Uflash:w:$(PRG).hex
