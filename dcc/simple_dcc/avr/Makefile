@@ -9,7 +9,7 @@ MCU_TARGET ?= atmega328p
 DEVICE ?= /dev/ttyACM0
 CHIP ?= m328p
 F_CPU ?= 16000000
-PROGRAMMER ?= 
+PROGRAMMER ?= arduino
 
 
 PRG = simple_dcc

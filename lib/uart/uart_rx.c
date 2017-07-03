@@ -1,6 +1,6 @@
 /* @file
  *
- *  Copyright 2014 André Grüning <libredcc@email.de>
+ * Copyright 2014, 2017 André Grüning <libredcc@email.de>
  *
  * This file is part of LibreDCC
  *
@@ -28,14 +28,9 @@
  *
  * \pre make sure uart_init is also linked into the excutable for receiving.
  * 
- * @todo The receiver part seems to work -- at least as long as I do not try to send something.
- *
- * @note ATmega328p has an internal receive buffer of two bytes. And
- * therefore we probably do not need a receiver buffer as serial
- * transmission is slow compared to CPU freq of the AVR?
- 
- @todo von den unscharfen <= auf != und == übergehen because this might help detect any errors
-
+ * @todo ATmega328p has an internal receive buffer of two bytes. We
+ * probably do not need a receiver buffer as serial transmission is
+ * slow compared to CPU freq of the AVR? 
  */
 void init_uart_rx() __attribute__((naked)) __attribute__((section(".init8")));
 void init_uart_rx() {
@@ -59,6 +54,13 @@ volatile static uint8_t rx_buffer[RX_BUFFER_LEN];
 //! index of the buffer position to be written to next
 volatile static uint8_t rx_write_idx = 0;
 
+//! index of the buffer position to be read next
+volatile static uint8_t rx_read_idx = 0;
+
+//! normalise index into receiver puffer
+#define RX_IDX(__x) ( (__x) % (RX_BUFFER_LEN ) )
+
+
 /** 
  ISR that reads a byte from the UART into the rd buffer
 
@@ -67,78 +69,17 @@ volatile static uint8_t rx_write_idx = 0;
 ISR(USARTx_RX_vect(UART)) {
 
   // is there still space in the receiver buffer?
-  if(rx_write_idx >= RX_BUFFER_LEN) {
+  if(rx_write_idx == rx_read_idx + RX_BUFFER_LEN) {
     // no space left
-    rx_buffer[RX_BUFFER_LEN-1] = '$'; // marker that we had a buffer overflow. // only for debugging
+    rx_buffer[RX_IDX(rx_write_idx-1)] = '$'; // marker that we had a buffer overflow. // only for debugging
     UCSRxB(UART) &= ~ (_BV(RXCIEx(UART))); // disable the receiver (ourselves) until we are reenabled when the buffer has been cleared.
   }
   else {
-    // there is still space in the receive buffer.
-    rx_buffer[rx_write_idx++] = UDRx(UART);
+    // still space
+    rx_buffer[RX_IDX(rx_write_idx++)] = UDRx(UART);
   }
 }
 
-#if 0
-/**
- * interrupts must be enabled (in fact it is enough if the transmit
- * interrupt interrupt is disabled)
- */
-static inline void tidy_rx_buffer() {
-
-  cli(); // make sure we cannot be interrupted, acutally it would be
-	 // enough to disable the rx_interrupt -- but perhaps the
-	 // interrupt cannot be disabled atomocally?
-
-  const uint8_t size = rx_write_idx - rx_read_idx;
-  
-  // using memmove to be on the safest side...
-    memmove( (void*) rx_buffer, (void*) rx_buffer +rx_read_idx, size); // memcpy is coded such that
-  // memcopy is faster
-  // memcpy( (void*) rx_buffer, (void*) rx_buffer +rx_read_idx, size); // memcpy is coded such that
-					 // it works alright if dest
-					 // < source if they are
-					 // overlapping as it is
-					 // working forward in
-					 // memory. This might break
-					 // on a different CPU as it depsned on glibc implementation
-  rx_write_idx = size; 
-  rx_read_idx = 0;
-
-  //! @todo if we had disable the receiver interrupt (as the receive
-  //! buffer was full), we could enable it here again -- as we now
-  //! have more space.
-  sei();
-}
-#endif
-
-/** byte position of the byte to be read next from the buffer. */
-static uint8_t rx_read_idx = 0; // only to be read in the main thread.
-
-
-/*! \pre to be called on main thread only.
-
-  Function checks whether the the read index into the buffer has
-  advanced to the write index -- that there are no more bytes to read
-  from the buffer. If so, it reset both indices to the beginning of
-  the buffer.
-  \note should be called regularly to avoid a receiver buffer overrun.
-  \post interrupts will be enabled.
- */
-static inline void uart_rx_tidy_buffer() {
-  if(rx_read_idx != 0 && rx_read_idx >= rx_write_idx) { // if no more chars left in read buffer
-    cli();  // disable all interrupts -- infact RXCIE0 would be enough, if this works as fast as the cli -- does it?
-    // then tidy buffer, double-check idiom
-    if(rx_read_idx >= rx_write_idx) { 
-      rx_write_idx = 0;
-      rx_read_idx = 0;
-      UCSRxB(UART) |=  _BV(RXCIEx(UART)); // re-enable receiver interrupt, in case
-			      // it was disabled as we had reached the
-			      // end of the buffer  
-    }
-    sei();
-  }
-}
-    
 /** 
     gets a byte from the buffer or blocks until one is there
 
@@ -153,19 +94,13 @@ static inline void uart_rx_tidy_buffer() {
 */
 unsigned char uart_getc_buffered() {
 
-  /// \todo is it necessary that we tidy buffer every time? Or is it a
-  /// waste of time?
-  uart_rx_tidy_buffer();
+  // block for a new byte to get delivered into the buffer
+  while(rx_read_idx == rx_write_idx); // \todo: possibilty sleep while waiting?
+  return rx_buffer[RX_IDX(rx_read_idx++)];
 
-  // block until a new byte gets delivered into the buffer, perhaps
-  // with sleeping -- later on! 
-  while(rx_read_idx >= rx_write_idx); // and now really wait for the
-				      // next byte via the UART -- blocking!
-  return rx_buffer[rx_read_idx++];
 }
 
 //! @return number of bytes ready to be read from the buffer.
 uint8_t uart_rx_received() {
-  uart_rx_tidy_buffer();
-  return rx_write_idx - rx_read_idx;
+  return rx_write_idx - rx_read_idx; 
 }

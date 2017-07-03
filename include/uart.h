@@ -30,7 +30,7 @@ extern "C" {
 
 
   /// which uart to use?
-#define UART 1
+#define UART 0
 
   /**
    * read a char from the uart. It blocks if buffer is empty. 

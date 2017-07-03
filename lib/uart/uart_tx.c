@@ -39,17 +39,16 @@ void uart_tx_init() {
 
 //! length of transmit buffer in bytes. Choose a power of 2 for performance reasons (modulo operation below)
 #define TX_BUFFER_SIZE 128
-#define TX_IDX(__x) ((__x) % TX_BUFFER_SIZE)
+#define TX_IDX(__x) ((__x) % (TX_BUFFER_SIZE))
 
 //! transmit buffer that holds the chars to be transmitted.
 static volatile uint8_t tx_buffer[TX_BUFFER_SIZE]; 
 
-//! index to the next byte to be written (post increment scheme)
-static volatile uint8_t tx_write_idx = 0; 
-//! points always to the next byte to be read. (post increment scheme)
-static volatile uint8_t tx_read_idx = 0; 
-
-
+//! points to the next byte to be read.
+static volatile uint8_t tx_read_idx = 0;
+//! points to bext byte to be written.
+static volatile uint8_t tx_write_idx = 0;
+  
 /** 
     Places a byte into the transmission buffer to be sent over the UART.
 
@@ -66,37 +65,17 @@ static volatile uint8_t tx_read_idx = 0;
 void uart_putc_buffered(const uint8_t byte) {
 
   // full?
-  if(tx_write_idx == tx_read_idx) {
+  if(tx_write_idx == tx_read_idx + TX_BUFFER_SIZE) {
     // yes -- mark it with "H"
-    tx_buffer[TX_IDX(tx_write_idx -1)] = 'H'; 
+    tx_buffer[TX_IDX(tx_write_idx - 1)] = 'H'; 
   }
   // no -- write new byte into buffer.
   else {
-    tx_buffer[tx_write_idx++] = byte;
-    tx_write_idx = TX_IDX(tx_write_idx);
+    tx_buffer[TX_IDX(tx_write_idx++)] = byte;
     // indicate that we have something to tx in case the USART_UDRE was disabled in ISR()
     UCSRxB(UART) |= _BV(UDRIEx(UART)); 
   }
 }
-
-#if OLD
-void uart_putc_buffered(const uint8_t byte) {
-
-  cli(); // would it be enough to just disable the UART?
-
-  //! check whether buffer is full
-  if(tx_write_idx >= TX_BUFFER_SIZE) {
-    tx_buffer[TX_BUFFER_SIZE-1] = 'H'; // as a marker -- only for debugging.
-  }
-  //! if not, write new byte into buffer.
-  else { 
-    tx_buffer[tx_write_idx++] = byte;
-    // indicate that we have something to tx in case the USART_UDRE was disabled in ISR()
-    UCSRxB(UART) |= _BV(UDRIEx(UART)); 
-  }
-  sei(); 
-}
-#endif
 
 /*!  
   puts a char into the transmit queue of the uart, and potentially
@@ -113,9 +92,7 @@ void uart_putc_blocking(const uint8_t byte) {
   @return the number of bytes that the tx buffer can still take.
  */
 uint8_t uart_tx_free() {
-  const int16_t diff = tx_write_idx - tx_read_idx;
-  if(diff < 0) return diff + TX_BUFFER_SIZE;
-  return diff;
+  return tx_write_idx - tx_read_idx;
 }
 
 /** @return true if there are no chars to be sent in the tx buffer (either our software buffer as well as the hardware buffer 
@@ -139,8 +116,7 @@ ISR(USARTx_UDRE_vect(UART)) {
      beginning? Not if we make sure that the interrupt is enabled only
      when there is something to tx_write... and disable this interrupt if
      there is nothing to tx_write  */  
-  UDRx(UART) = tx_buffer[tx_read_idx++];
-  tx_read_idx = TX_IDX(tx_read_idx);
+  UDRx(UART) = tx_buffer[TX_IDX(tx_read_idx++)];
   
   // we disable the UDRIE (ourselves) if there is nothing more to send currently
   // and at the same time reset the buffer:
