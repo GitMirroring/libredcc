@@ -44,7 +44,7 @@ void uart_init() __attribute__((naked)) __attribute__((section(".init7")));
 void uart_init() {
 
   // enabling the UART:
-  power_usart0_enable();
+  power_usartx_enable(UART);
 
 #ifndef BAUD_TOL
 #define BAUD_TOL 3 

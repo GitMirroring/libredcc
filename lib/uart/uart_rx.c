@@ -94,8 +94,11 @@ ISR(USARTx_RX_vect(UART)) {
 */
 unsigned char uart_getc_buffered() {
 
-  // block for a new byte to get delivered into the buffer
-  while(rx_read_idx == rx_write_idx); // \todo: possibilty sleep while waiting?
+  // receive buffer empty? 
+  while(rx_read_idx == rx_write_idx) {
+    UCSRxB(UART) |= (_BV(RXCIEx(UART))); // enable receiver (ourselves) until we are reenab;
+    // \todo: possibilty sleep while waiting?
+  }
   return rx_buffer[RX_IDX(rx_read_idx++)];
 
 }

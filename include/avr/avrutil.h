@@ -153,7 +153,7 @@
 #define USARTx_UDRE_vect(__x) __CONCAT3(USART, __x, _UDRE_vect)
 #define USARTx_RX_vect(__x) __CONCAT3(USART, __x, _RX_vect)
 
-#define power_usart_enable(__x) __CONCAT3(power_usart,__x,_enable())
+#define power_usartx_enable(__x) __CONCAT3(power_usart,__x,_enable())
 
 
 

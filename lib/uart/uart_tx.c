@@ -119,8 +119,6 @@ ISR(USARTx_UDRE_vect(UART)) {
   UDRx(UART) = tx_buffer[TX_IDX(tx_read_idx++)];
   
   // we disable the UDRIE (ourselves) if there is nothing more to send currently
-  // and at the same time reset the buffer:
-  // should we perhals disable UDRIE in the setup? Can it be that is enabled for the Arduino board?
   // We could also do this check at the beginning of this IRS -- would not change the runtime.
   if(tx_read_idx == tx_write_idx) {
     UCSRxB(UART) &= ~(_BV(UDRIEx(UART)));
