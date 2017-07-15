@@ -1,7 +1,7 @@
 /* 
- * Copyright 2014 André Grüning <libredcc@email.de>
+ * Copyright 2014, 2017 André Grüning <libredcc@email.de>
  *
- * This file is part of LibreDCC
+ * This file is part of LibreDCC.
  *
  * LibreDCC is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,7 +33,6 @@
  */
 char* r_fgets(char* const str, const uint8_t size, FILE* const stream) {
   
-
   uint8_t idx = 0;
   int16_t ch = EOF; // so that we can distinguish between char 0xFF and EOF (-1),
 

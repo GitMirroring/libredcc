@@ -3,7 +3,7 @@
 # CHIP = m32u4
 # PROGRAMMER = avr109
 
-# normal Arduino:
+# normal Arduino Uno:
 ARCH ?= avr
 MCU_TARGET ?= atmega328p
 DEVICE ?= /dev/ttyACM0

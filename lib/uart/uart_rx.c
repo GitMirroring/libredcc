@@ -37,9 +37,11 @@ void init_uart_rx() {
 
   /*! @todo  is the below redundant or was it only necessarey because of the arduino bootloader?
     setup RXD0 pin (doubling as PORTD0, PD0) */
-  PORTD &= ~(_BV(PD0)); 
-  DDRD &= ~(_BV(PD0));
-  #warning check the above!
+  //  PORTD &= ~(_BV(PD0));  // for 328p
+  // DDRD &= ~(_BV(PD0));
+  // PORTD &= ~(_BV(PD2));  // for 32u4
+  // DDRD &= ~(_BV(PD2));
+   #warning check the above!
 	     
   // enable reciever and enable the receive interrupt:
   UCSRxB(UART) |= _BV(RXENx(UART)) | _BV(RXCIEx(UART));
@@ -94,13 +96,15 @@ ISR(USARTx_RX_vect(UART)) {
 */
 unsigned char uart_getc_buffered() {
 
-  // receive buffer empty? 
+  // receive buffer empty? -- Wait.
   while(rx_read_idx == rx_write_idx) {
-    UCSRxB(UART) |= (_BV(RXCIEx(UART))); // enable receiver (ourselves) until we are reenab;
     // \todo: possibilty sleep while waiting?
   }
-  return rx_buffer[RX_IDX(rx_read_idx++)];
 
+  const unsigned char ch = rx_buffer[RX_IDX(rx_read_idx++)];
+  // enable receiver interrupt as buffer can't be empty now.
+  UCSRxB(UART) |= (_BV(RXCIEx(UART))); 
+  return ch;
 }
 
 //! @return number of bytes ready to be read from the buffer.

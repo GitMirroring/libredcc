@@ -22,11 +22,10 @@
 #include <avr/avrutil.h>
 #include <avr/interrupt.h>
 
-/*! This file contains functions to transmit bytes over the AVR
+/*! @file This file contains functions to transmit bytes over the AVR
     uart. It implements a send ring buffer, where characters are
     stored, and then subsequently send to the UART proper in an ISR. 
 */
-
 
 /** enables the transmitter.
     \note to be executed before main -- also make sure that

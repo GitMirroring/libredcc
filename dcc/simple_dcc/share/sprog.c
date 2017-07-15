@@ -22,7 +22,6 @@
 
     For ROCRAIL we need cmds:
 
-
     general:
     - "S": return status -- simply returns "OK".
 
@@ -42,8 +41,6 @@
     - "Q" -- exit. 
     - "H" -- show help (ie list of all commands) -- to be implemented:
     - "?" -- as "H"
-
-
 */
 
 #include "service_mode.h"
@@ -58,14 +55,13 @@
 #error "What shall we include?"
 #endif
 
-
 #include "r_io.h"
 
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
 
-//#define TEST 1
+#define TEST 1
 
 
 char line[INPUT_LINE_LEN + 1]; // store maximally 64 chars plus the terminating null char.
@@ -211,6 +207,9 @@ void sprog() {
   fputs(PROMPT, stdout); // "R> ": when is this prompt used? "L> " when we are in bootloader.
   
   while(NULL != r_fgets(line, INPUT_LINE_LEN + 1, stdin) /* may block if no input */) {
+
+    fputs("Eins", stdout); // "R> ": when is this prompt used? "L> " when we are in bootloader.
+
 
     if ((line[0] == ' ' ) && (line[1] == '\0')) {
       fputs(PROMPT, stdout); 
