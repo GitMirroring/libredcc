@@ -97,7 +97,4 @@ uint8_t next_bit() {
   // cant happen? or shall we restructure the switch statement, so it falls through to here if not a 0 bit has to be output?
   return 1;
 
-
-
-
 }

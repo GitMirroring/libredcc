@@ -21,7 +21,7 @@ LIBS = -ldcc -luart
 OPTIMIZE = -O2
 
 DEFS = -D F_CPU=$(F_CPU) -D DEBUG=5 -D XDUINO_SHIELD=1 #-D PLAIN=1 #  #-D MOTOR_SHIELD # #-D L620x=1 
-INCLUDE_DIRS = -I ../../include -I ../../../include
+INCLUDE_DIRS = -I ../../include -I ../../../include -I ../
 LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARGET) 
 
 CXX = avr-g++
@@ -32,7 +32,7 @@ CFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) $(DEFS) $(INCLUDE_DIRS) # -fno
 CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics 
 #CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics -fexceptions
 
-LDFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) -u uart_init -u lok $(LIB_DIRS) 
+LDFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) -u uart_init -u stdio_init -u lok $(LIB_DIRS) 
 #LDFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) -lstdc++ -u uart_init -u lok -L $(LIB_DIR) 
 AFLAGS = -g -Wall -mmcu=$(MCU_TARGET) $(DEFS) -c
 

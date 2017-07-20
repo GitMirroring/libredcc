@@ -39,14 +39,10 @@
 */
 
 #include <avr/interrupt.h>
-#include <uart.h>
-#include "../share/sprog.h"
+//#include <uart.h>
+#include <share/sprog.h>
 
 int main() {
-
-  stdout = &uart;
-  stdin = &uart;
-  stderr = &uart;
 
   // enable interrupts -- ie start uart input
   sei();

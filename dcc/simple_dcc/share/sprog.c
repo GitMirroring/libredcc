@@ -61,7 +61,7 @@
 #include <ctype.h>
 #include <string.h>
 
-#define TEST 1
+#define TEST 0
 
 
 char line[INPUT_LINE_LEN + 1]; // store maximally 64 chars plus the terminating null char.
@@ -208,9 +208,8 @@ void sprog() {
   
   while(NULL != r_fgets(line, INPUT_LINE_LEN + 1, stdin) /* may block if no input */) {
 
-    fputs("Eins", stdout); // "R> ": when is this prompt used? "L> " when we are in bootloader.
-
-
+    fputs("Hallo!!", stdout);
+    // "R> ": when is this prompt used? "L> " when we are in bootloader.
     if ((line[0] == ' ' ) && (line[1] == '\0')) {
       fputs(PROMPT, stdout); 
       continue;
@@ -298,7 +297,8 @@ void sprog() {
 	// part?
 	// send eof char to indicate we are done.
 	fputc(EOF, stdout);
-	while (!uart_tx_done());
+	// while (!uart_tx_done());
+	fclose(stdout);
 	exit(0);
 	break;
       case '?':
