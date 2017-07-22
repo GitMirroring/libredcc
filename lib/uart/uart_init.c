@@ -1,8 +1,8 @@
 /*! \file
- * \copyright Copyright 2014 André Grüning <libredcc@email.de>
+ * \copyright Copyright 2014, 2017 André Grüning <libredcc@email.de>
  *
  * \license
- * This file is part of LibreDCC
+ * This file is part of LibreDCC.
  *
  * LibreDCC is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
