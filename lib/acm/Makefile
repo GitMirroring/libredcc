@@ -11,10 +11,10 @@
 
 # Run "make help" for target help.
 
-MCU          = atmega32u4
-ARCH         = AVR8
-BOARD        = NONE # MICRO
-F_CPU        = 16000000
+MCU          ?= atmega32u4
+ARCH         ?= AVR8
+BOARD        = NONE 
+F_CPU        ?= 16000000
 F_USB        = $(F_CPU)
 OPTIMIZATION = s
 TARGET       = acm
@@ -22,10 +22,15 @@ LUFA_PATH    = $(HOME)/puffer/lufa-LUFA-170418/LUFA/
 SRC          = $(TARGET).c $(LUFA_PATH)/../Demos/Device/ClassDriver/VirtualSerial/Descriptors.c $(LUFA_SRC_USB) $(LUFA_SRC_USBCLASS) $(LUFA_SRC_PLATFORM)
 
 
-CC_FLAGS     = -DUSE_LUFA_CONFIG_HEADER -IConfig
-LD_FLAGS     =
+CC_FLAGS     += -DUSE_LUFA_CONFIG_HEADER -IConfig
+## LD_FLAGS     =
 
 # Default target
+
+lib: acm.a
+	
+
+
 all:
 
 # Include LUFA-specific DMBS extension modules

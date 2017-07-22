@@ -97,6 +97,7 @@ void acm_init(void) {
 
 }
 
+int main(void)  __attribute__ ((weak));
 int main(void) {
 
   sei();
