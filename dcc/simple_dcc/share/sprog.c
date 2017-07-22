@@ -61,7 +61,7 @@
 #include <ctype.h>
 #include <string.h>
 
-#define TEST 0
+#undef TEST 
 
 
 char line[INPUT_LINE_LEN + 1]; // store maximally 64 chars plus the terminating null char.
@@ -94,48 +94,6 @@ static inline void make_dcc_packet(uint8_t argc, char* argv[]) {
   // a form where xor is generated in the host, not in sprog.
   commit_packet(&packet);
 }
-
-#if 0
-static inline void make_dcc_packet_old(uint8_t argc, const char* const argv[]) {
-
-  dcc_packet packet = {len: argc};
-  
-  if(argc < MIN_PACKET_LEN) {
-    FPUTL("DCC packet must have 3 or more bytes.", stdout);
-    return;
-  }
-
-  //! \todo this is alright as long as we do not generate the xor checksum byte ourselves
-  if(argc > MAX_PACKET_LEN) argc = MAX_PACKET_LEN; 
-
-  // all arguments for the "O" command are hex:
-  uint8_t i;
-  for(i = 0; i < argc; i++) {
-    packet.pp.byte[i] = strtoul(argv[i], NULL, 16); // from this we say
-    // MAX_ARG must be
-    // MAX_PACKET_LEN
-    // (and -1 if we
-    // calculatre the
-    // packet xor by hand 
-  }
-
-  // and here we would need to add the xor
-
-  
-  //  FPUTL("Before commit", &uart);
-  commit_packet(&packet);
-  //FPUTL("After commit", &uart);
-
-#ifdef TEST
-  for(i = 0; i < packet.len; i++) {
-    fprintf(&uart, "%02x " , packet.pp.byte[i]);
-  }
-  fputc(EOLCHAR, stdout);
-#endif
-
-}
-
-#endif
 
 /**
  * converts a string into a number following the sprog convention.
@@ -208,7 +166,6 @@ void sprog() {
   
   while(NULL != r_fgets(line, INPUT_LINE_LEN + 1, stdin) /* may block if no input */) {
 
-    fputs("Hallo!!", stdout);
     // "R> ": when is this prompt used? "L> " when we are in bootloader.
     if ((line[0] == ' ' ) && (line[1] == '\0')) {
       fputs(PROMPT, stdout); 
@@ -220,11 +177,12 @@ void sprog() {
 
     if(cmd == NULL) {
       // read next line if this one was just an empty line and issue prompt
-      // fputs(PROMPT, stdout); 
+      // fputs(PROMPT, stdout);
+      fputs(PROMPT, stdout);
       continue;
     }
 
-#ifdef TEST
+#if TEST
     fputs("CMD: ", stdout);
     fputs(cmd, stdout);
     fputc(EOLCHAR, stdout);
@@ -241,7 +199,7 @@ void sprog() {
       argc++;
     }
 
-#ifdef TEST
+#if TEST
     fputs("ARGS:", stdout);
     uint8_t i;
     for(i = 0; i < argc; i++) {

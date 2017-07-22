@@ -42,7 +42,7 @@ extern "C" {
 
 
   //! decide whether we compile with or without shortcut alarm
-#define SHORTCUT 1
+#define SHORTCUT 0
 
 #ifdef SHORTCUT
   //! \return whether the shortcut warning is triggered. This assumes a short cut is a low-level on PD2

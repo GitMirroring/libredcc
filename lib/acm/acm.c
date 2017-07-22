@@ -97,15 +97,21 @@ void acm_init(void) {
 
 }
 
+int usb_task(void) {
+  CDC_Device_USBTask(&acm_interface);
+  USB_USBTask();
+}
+
+
 int main(void)  __attribute__ ((weak));
 int main(void) {
 
   sei();
 
   while(true) {
-    CDC_Device_USBTask(&acm_interface);
-    USB_USBTask();
 
+    usb_task();
+ 
     char ch = fgetc(stdin);
     fputc(ch, stdout);
   }

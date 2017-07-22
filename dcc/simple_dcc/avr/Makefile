@@ -15,14 +15,20 @@ PROGRAMMER ?= arduino
 PRG = simple_dcc
 OBJ = $(PRG).o dcc_encoder_hw.o ../share/r_io.o ../share/sprog.o ../share/service_mode.o ../share/dcc_encoder_core.o
 
-LIBS1 = dcc uart
-LIBS = -ldcc -luart
+#LIBS1 = dcc uart
+LIBS = -ldcc -luart -lacm
 
 OPTIMIZE = -O2
 
+ifeq ($(MCU_TARGET), atmega32u4)
+FEATURES = -u acm_init
+else
+FEATURES = -u uart_init -u stdio_init #-u lok
+endif
+
 DEFS = -D F_CPU=$(F_CPU) -D DEBUG=5 -D XDUINO_SHIELD=1 #-D PLAIN=1 #  #-D MOTOR_SHIELD # #-D L620x=1 
 INCLUDE_DIRS = -I ../../include -I ../../../include -I ../
-LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARGET) 
+LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/acm/
 
 CXX = avr-g++
 CC = avr-gcc
@@ -32,7 +38,10 @@ CFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) $(DEFS) $(INCLUDE_DIRS) # -fno
 CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics 
 #CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics -fexceptions
 
-LDFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) -u uart_init -u stdio_init -u lok $(LIB_DIRS) 
+
+
+
+LDFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) $(FEATURES) $(LIB_DIRS) 
 #LDFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) -lstdc++ -u uart_init -u lok -L $(LIB_DIR) 
 AFLAGS = -g -Wall -mmcu=$(MCU_TARGET) $(DEFS) -c
 
