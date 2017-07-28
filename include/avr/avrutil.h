@@ -80,7 +80,7 @@
 #define PRESCALER_1024_0 _BV(CS02) | _BV(CS00)
 #define PRESCALER_8_0 _BV(CS01)
 
-// prescaler for timers are defined slighly different for different models:
+// prescalers for timers are defined slighly different for different models:
 #ifdef __AVR_ATmega328P__  
 
 #define PRESCALER_8_1 _BV(CS11)
@@ -102,6 +102,7 @@
 
 // different timer modes: (Does this vary for different models?)
 #define CTC_MODE(__x) _BV(WGMx1(__x))
+#define COMxA0(__x) __CONCAT3(COM, __x, A0)
 
 
 #define TIMERx_COMPA_vect(__x) __CONCAT3(TIMER, __x, _COMPA_vect)

@@ -35,14 +35,6 @@
 void init_uart_rx() __attribute__((naked)) __attribute__((section(".init8")));
 void init_uart_rx() {
 
-  /*! @todo  is the below redundant or was it only necessarey because of the arduino bootloader?
-    setup RXD0 pin (doubling as PORTD0, PD0) */
-  //  PORTD &= ~(_BV(PD0));  // for 328p
-  // DDRD &= ~(_BV(PD0));
-  // PORTD &= ~(_BV(PD2));  // for 32u4
-  // DDRD &= ~(_BV(PD2));
-   #warning check the above!
-	     
   // enable reciever and enable the receive interrupt:
   UCSRxB(UART) |= _BV(RXENx(UART)) | _BV(RXCIEx(UART));
 }

@@ -25,6 +25,7 @@
 #include <avr/io.h>
 #include <avr/interrupt.h>
 #include <stdlib.h>
+#include <avr/avrutil.h>
 
 #include <dcc.h>
 
@@ -198,18 +199,17 @@ void init_encoder() {
   TCCRxA(DCC_TIMER) = CTC_MODE(DCC_TIMER);
   
   PORTx(DCC_PORT) &= ~(DCC_PINS | ENABLE_PINS); // switch off
-  PORTx(DCC_PORT) |= DCC_NOT_PINS; // switch on
-  DDRx(DCC_PORT) |= DCC_PINS | DCC_NOT_PINS | ENABLE_PINS; // make output
+  PORTx(DCC_PORT) |= DCC_NOT_PINS | ENABLE_NOT_PINS; // switch on
+  DDRx(DCC_PORT) |= DCC_PINS | DCC_NOT_PINS | ENABLE_PINS | ENABLE_NOT_PINS; // make output
 
 #if defined MOTOR_SHIELD
   // if we have a second motor output
   PORTD &= ~ _BV(PD3);
   DDRD |= _BV(PD3);
 #elif defined PLAIN
-  // we use PB3 as the output automatically toggled by a Compare Match. 
-  TCCRxA(DCC_TIMER) |= _BV(COMxA0(DCC_TIMER)) ; // toggle OC2A pin (PB3) on compare match  
+  // toggle OCxA0 pin on compare match  
+  TCCRxA(DCC_TIMER) |= _BV(COMxA0(DCC_TIMER)) ; 
 #endif
-
   OCRxA(DCC_TIMER) = ONE_TICKS; // should be 116 with the current settings
 						   // for a one as the
 						   // default with
@@ -218,7 +218,6 @@ void init_encoder() {
 						   // 232 for a zero
 						   // -- so fits into
 						   // the register!
-
   TIMSKx(DCC_TIMER) = _BV(OCIExA(DCC_TIMER)); // enable interrupt for compare match A
 
   // for a clean start

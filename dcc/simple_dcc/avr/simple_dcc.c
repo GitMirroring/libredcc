@@ -39,7 +39,6 @@
 */
 
 #include <avr/interrupt.h>
-//#include <uart.h>
 #include <share/sprog.h>
 
 int main() {

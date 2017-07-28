@@ -97,10 +97,10 @@ void acm_init(void) {
 
 }
 
-int usb_task(void) {
-  CDC_Device_USBTask(&acm_interface);
-  USB_USBTask();
-}
+// int usb_task(void) {
+//  CDC_Device_USBTask(&acm_interface);
+//  USB_USBTask();
+// }
 
 
 int main(void)  __attribute__ ((weak));
@@ -110,7 +110,9 @@ int main(void) {
 
   while(true) {
 
-    usb_task();
+    // we do not need this because fgetc will do it while blocking
+    // usb_task();
+    #warning check the above!
  
     char ch = fgetc(stdin);
     fputc(ch, stdout);

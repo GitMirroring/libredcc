@@ -159,8 +159,10 @@ void sprog_init() {
 }
 
 void sprog() {
+
   // say hello to the world -- not clear whether sprog does this as well.
   // FPUTL("Start -- Version $Rev$", stdout);
+
   // send prompt
   fputs(PROMPT, stdout); // "R> ": when is this prompt used? "L> " when we are in bootloader.
   
