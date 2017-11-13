@@ -1,7 +1,7 @@
 /* 
- * Copyright 2014 André Grüning <libredcc@email.de>
+ * Copyright 2014, 2017 André Grüning <libredcc@email.de>
  *
- * This file is part of LibreDCC
+ * This file is part of LibreDCC.
  *
  * LibreDCC is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@
 #include "service_mode.h"
 #include "dcc_encoder_core.h"
 
-// #define POWERON_CYCLE_MSG "Power on cycle send"
+// #define POWERON_CYCLE_MSG "Power on cycle sent."
 
 //! Are we in service mode? */
 //static uint8_t mode = OP_MODE;
@@ -39,15 +39,17 @@ static uint8_t send_poweron_cycle()  {
 }
   
 
+/** Send a service mode instruction packet for direct mode, embedded
+    into the required sequence of  reset packet and with the required
+    number of repetions. 
 
+    @param packet the service mode instruction to send
+    @return "Ok" on success
 
-/** Sends a service mode instruction packet for direct mode, embedded into the required sequence of  reset packet and with the required number of repetions.
-
-@param packet the service mode instruction to send
-@return "Ok" on success
-
-It would be here were we would need to check whether we have received an acknowledge etc
-  // clear flag, enable irs, overcurrent detectng (or all of this could already happen when SM is enabled.
+    It would be here were we would need to check whether we have
+    received an acknowledge etc 
+  // clear flag, enable irs, overcurrent detectng (or all of this
+    could already happen when SM is enabled. 
 
 */
  

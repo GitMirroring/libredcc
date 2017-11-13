@@ -35,14 +35,6 @@
 #define PORTx(__x) __CONCAT3(PORT, __x,)
 #define DDRx(__x) __CONCAT3(DDR, __x,)
 
-//#define PINx(__x) __PINx(__x) to be deleted.
-//#define PORTx(__x) __PORTx(__x)
-//#define DDRx(__x) __DDRx(__x)
-
-//#define __PINx(__x) PIN ## __x
-//#define __PORTx(__x) PORT ## __x
-//#define __DDRx(__x) DDR ## __x
-
 // registers for setting up the INT0 external interrupt. They have slightly different names on some AVR uC, but function is largely the same
 #ifndef EIFR
 #define EIFR GIFR

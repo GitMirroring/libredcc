@@ -21,44 +21,33 @@
 
 #include <avr/io.h>
 #include <dcc.h>
-#include "chip.h"
+#include <avr/chip.h>
+#include <share/dcc_encoder_core.h>
+#include "types.h"
 
 
 #ifdef __cplusplus
 extern "C" {
-#endif
-
-  //! length of the DCC preamble to send (ie number of leading 1s). This is initialiased to ENCODER_PREAMBLE_LEN
-  //    volatile extern uint8_t preamble_len;
-
-  //! checks whether the dcc encoder is still busy with the last packet or ready to send a new one.
-  //  uint8_t busy_with_last_packet();
+#endif // cpp
 
   //! switches signal generation on
   void dcc_on();
 
-  //! swirches dcc signal generation off, however waits until current packet has been sent. Restart DCC with dcc_on()
+  /** switches dcc signal generation off, however waits until current
+      packet has been sent. Restart DCC with dcc_on() */
   void dcc_off();
 
-
   //! decide whether we compile with or without shortcut alarm
-#define SHORTCUT 0
+  // #define FAULT 1
+#undef FAULT
 
-#ifdef SHORTCUT
-  //! \return whether the shortcut warning is triggered. This assumes a short cut is a low-level on PD2
-#define is_shortcut() (PD2 == 0)
-
-  //! switches dcc off immediately, for example when a short-cut has arisen. 
+#ifdef FAULT
+  /*! \return whether a fault is triggered. */
+  //#define is_fault() (PINx(FAULT_PORT) & _BV(FAULT_NOT_PIN)) == 0)
+  //! switches dcc off immediately. 
   void emergency_dcc_off();
-
-  //* switches encoder to service mode -- may be called from both service or operations mode
-  void service_mode_on();
-
-  //* switches encoder to operations mode
-  void service_mode_off();
-
-#endif
-
+#endif // FAULT
+  
 #ifdef __cplusplus
 }
 #endif

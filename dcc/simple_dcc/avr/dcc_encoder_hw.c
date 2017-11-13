@@ -74,8 +74,17 @@ inline static void dcc_signal_off() {
 #endif // FAULT
 }
 
-//! flag for synchronisation in commit_packet
-volatile uint8_t flag = 0;
+/*! flag to synchronise between ISR and main thread.
+  The following functions and macros try to hide the mechanism of
+  synchronisation between ISR and main thread. But essentially the
+  ISR checks whether flag is 1 to indicate that the main thread has
+  provided a new dcc packet. The ISR sets the flag to 0 to indicate
+  that it is done with the packet. The main thread only overwrites
+  the packet with a new packet if flag is 0, and then sets flag 1 to
+  indicate it has deposited a new packet.
+*/
+volatile static uint8_t flag = 0; 
+
 
 /** checks flag whether ISR is still busy with packet. To be called
     only from main thread.
@@ -86,7 +95,7 @@ static inline uint8_t busy_with_last_packet() {
 }
 
 //! indicates a fault has happened.
-static volatile bit_t fault = false;
+static volatile bit_t fault = 0;
 
 
 /*! 
@@ -107,14 +116,12 @@ void dcc_off() {
   dcc_signal_off();
 }
 
-
 /*! switches dcc signal generation on.
   Must not be called from an ISR.
   @post Global interrupts will be enabled */
-
 void dcc_on() {
 
-  /* don´t to anything if we are running altogether. */
+  /* don´t do anything if we are not running altogether. */
   if (is_dcc_on()) return;
 
   // start timer with prescaler 8 
@@ -208,32 +215,11 @@ void init_shortcut() {
 
 #endif // FAULT
 
-/** 
-    switch to service mode. 
-
-    \todo move somewhere else -- this does not belong here.
- */
-void service_mode_on() {
-  
-  // switch to long preamble 
-  preamble_len = ENCODER_LONG_PREAMBLE_LEN;
-  // mode = SERVICE_MODE;
-}
-
-/** switch to operations mode.
- */
-void service_mode_off() {
-  // switch to normal peramble
-  preamble_len = ENCODER_PREAMBLE_LEN;
-  // mode = OP_MODE;
-}
-
-
 /** To be called from the routine that provides the new packets 
 we must make sure this is translated into something atomic 
 blocks hard on flag! Must not be called from an ISR **/
 void commit_packet(const dcc_packet* const new_packet) {
-  while(flag & !fault); // wait until last packet has been processed
+  while(flag && !fault); // wait until last packet has been processed
                // better sleep here instead?
   packet = *new_packet; // this operation is not atmic, it copies the packet
   flag = 1; // but should not do any harm, because this one is atomic
@@ -249,17 +235,6 @@ inline uint8_t is_dcc_on() {
 
 // interprocess communication:
  
-/*! flag to synchronise between ISR and main thread.
-  The following functions and macros try to hide the mechanism of
-  synchronisation between ISR and main thread. But essentially the
-  ISR checks whether flag is 1 to indicate that the main thread has
-  provided a new dcc packet. The ISR sets the flag to 0 to indicate
-  that it is done with the packet. The main thread only overwrites
-  the packet with a new packet if flag is 0, and then sets flag 1 to
-  indicate it has deposited a new packet.
-*/
-volatile extern uint8_t flag; 
-
 /**
    notify that ISR is done with current packet and hence global
    variable packet can be set to a new packet. Only to be called from ISR.

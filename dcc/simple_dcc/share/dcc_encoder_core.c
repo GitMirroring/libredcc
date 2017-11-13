@@ -1,19 +1,37 @@
+/* 
+ * Copyright 2014, 2017 André Grüning <libredcc@email.de>
+ *
+ * This file is part of LibreDCC.
+ *
+ * LibreDCC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * LibreDCC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include "dcc_encoder_core.h"
 
 dcc_packet packet = {.len = 0}; 
 
+
+/** holds number of 1s to send in the preamble -- this is different for operations and progeamming mode. \todo remove volatile here -- because it will be checked within functions that exist without looping on this?
+ */
 volatile uint8_t preamble_len = ENCODER_PREAMBLE_LEN;
 
-//! holds number of 1s to send in the preamble -- this is different
-//! for operations and progeamming mode.
-//!  \todo remove volatile here
-
 /**
-   generates DCC conform bit sequence from the bytes in packet, bib by
-   bit on sunsequence calls.
+   generates DCC conform bit sequence from the bytes in packet, bit by
+   bit on subsequence calls. This function has state.
 
-   Initially calls generate the require number of DCC preamble
-   bits. If there is no new packet to send avaiable it continous to
+   Initially calls generate the required number of DCC preamble
+   bits. If there is no new packet to send avaiable it continues to
    generate preamble 1 bits until there is a new packet available.
 
    Further calls then generate the bit sequence of the DCC packet
@@ -34,14 +52,10 @@ uint8_t next_bit() {
   static uint8_t state = PREAMBLE;
   static uint8_t bytecount = 0;
 
-
   switch (state) {
-  case PREAMBLE:
-    {
-
+  case PREAMBLE: {
       static uint8_t preamble_ones = 0;
       preamble_ones++;
-
       // we move to the start bit state if we have had enough 1s in the preamble
       if(preamble_ones >= preamble_len) { 
 	preamble_ones = 0;
@@ -98,3 +112,27 @@ uint8_t next_bit() {
   return 1;
 
 }
+
+
+/** 
+    switch to service mode. 
+
+    \todo move somewhere else -- this does not belong here.
+ */
+void service_mode_on() {
+  
+  // switch to long preamble 
+  preamble_len = ENCODER_LONG_PREAMBLE_LEN;
+  // mode = SERVICE_MODE;
+}
+
+/** switch to operations mode.
+ */
+void service_mode_off() {
+  // switch to normal peramble
+  preamble_len = ENCODER_PREAMBLE_LEN;
+  // mode = OP_MODE;
+}
+
+
+

@@ -1,7 +1,7 @@
 /* 
- * Copyright 2015,2016,2017 André Grüning <libredcc@email.de>
+ * Copyright 2015-2017 André Grüning <libredcc@email.de>
  *
- * This file is part of LibreDCC
+ * This file is part of LibreDCC.
  *
  * LibreDCC is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,7 +18,8 @@
  */
 
 /** \file
-    Emultates SPROG as far so that it can collaborate with rocrail
+    Emultates SPROG as far so that it can collaborate with rocrail and
+    JMRI (not for programming though). 
 
     For ROCRAIL we need cmds:
 
@@ -32,8 +33,10 @@
     - "?": Replay with version information.
     
     programming:
-    - "C" -- direct bit mode programming -- not implemented, we execute direct mode programming instead
-    - "V" -- obsolete (but required by NMRA) -- not implemented, we execute direct programming
+    - "C" -- direct bit mode programming -- not implemented, we
+    execute direct mode programming instead 
+    - "V" -- obsolete (but required by NMRA) -- not implemented, we
+    execute direct programming 
 
     extensions:
 
@@ -47,8 +50,11 @@
 #include "sprog.h"
 #include "dcc_encoder_core.h"
 
-#if defined UNIXXXX // insert here right flag name so that unix module will compile!
-#include "../unix/dcc_encoder_hw.h" // \todo change to sth unveristal so I do not have to change this line for AVR
+#if defined UNIXXXX // insert here right flag name so that unix module
+		    // will compile! 
+#include "../unix/dcc_encoder_hw.h" // \todo change to sth unveristal
+				    // so I do not have to change this
+				    // line for AVR 
 #elif defined __AVR
 // nothing to include
 #else
@@ -160,15 +166,13 @@ void sprog_init() {
 
 void sprog() {
 
-  // say hello to the world -- not clear whether sprog does this as well.
-  // FPUTL("Start -- Version $Rev$", stdout);
-
   // send prompt
   fputs(PROMPT, stdout); // "R> ": when is this prompt used? "L> " when we are in bootloader.
   
   while(NULL != r_fgets(line, INPUT_LINE_LEN + 1, stdin) /* may block if no input */) {
 
-    // "R> ": when is this prompt used? "L> " when we are in bootloader.
+    
+    // \todo delete the below if -- it catches a supset of the other if below.
     if ((line[0] == ' ' ) && (line[1] == '\0')) {
       fputs(PROMPT, stdout); 
       continue;
