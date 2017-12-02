@@ -75,3 +75,11 @@ void stdio_init() {
   stderr = &uart;
 
 }
+
+void stdio_exit() __attribute__((naked)) __attribute__((section(".exit8"))); 
+void stdio_exit() {
+
+  // ensure that any pending characters in the send queue are sent
+  // \@todo or does this better go into another of the uart files?
+
+}

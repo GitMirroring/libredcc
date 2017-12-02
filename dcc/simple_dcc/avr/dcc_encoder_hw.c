@@ -268,4 +268,11 @@ void encoder_init() {
   return;
 }
        
+/*
+void exit(int x) {
+  while(1) {
+    nop();
+  }
+}
+*/
 

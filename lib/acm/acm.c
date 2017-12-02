@@ -19,7 +19,7 @@
  *
  */
 
-/** based on VirtualSetial.c from LUFA */
+/** based on VirtualSerial.c from LUFA */
 
 #include<stdio.h>
 #include "acm.h"
@@ -97,25 +97,25 @@ void acm_init(void) {
 
 }
 
+// \todo test whether this really send all remaining content waiting to be sent.
+void acm_exit(void) __attribute__((naked)) __attribute__((section(".fini8"))); 
+void acm_exit(void) {
+  CDC_Device_Flush(&acm_interface);
+  }
+
 // int usb_task(void) {
 //  CDC_Device_USBTask(&acm_interface);
 //  USB_USBTask();
 // }
 
-
+/** test code: simply echoing any received char */
 int main(void)  __attribute__ ((weak));
 int main(void) {
 
   sei();
 
   while(true) {
-
-    // we do not need this because fgetc will do it while blocking
-    // usb_task();
-    #warning check the above!
- 
     char ch = fgetc(stdin);
     fputc(ch, stdout);
   }
 }
-

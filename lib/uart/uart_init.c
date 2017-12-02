@@ -68,3 +68,4 @@ void uart_init() {
 
   UCSRxC(UART) = _BV(UCSZx1(UART)) | _BV(UCSZx0(UART)) | _BV(USBSx(UART)); // 8bit, 2stop, no partity
 }
+

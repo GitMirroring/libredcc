@@ -65,6 +65,7 @@
 #define DCC_PINS _BV(PB4)
 #define DCC_NOT_PINS _BV(PB5)
 #define ENABLE_PINS _BV(PB3)
+#define ENABLE_NOT_PINS 0
 //#define ENABLE2_PINS _BV(PD3)
 
 #elif defined XDUINO_SHIELD

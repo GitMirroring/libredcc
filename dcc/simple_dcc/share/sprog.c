@@ -30,7 +30,7 @@
     - "-": Power Off
     - "+": Power On
     - "O": Send DCC packet given as a sequence of hex bytes.
-    - "?": Replay with version information.
+    - "?": Reply with version information.
     
     programming:
     - "C" -- direct bit mode programming -- not implemented, we

@@ -36,6 +36,19 @@ void uart_tx_init() {
   UCSRxB(UART) |= _BV(TXENx(UART)); // enable transmitter.
 }
 
+void uart_tx_exit() __attribute__((naked)) __attribute__((section(".exit8"))); 
+void uart_tx_exit() {
+
+  // make sure all characters have been sent.
+  while(!uart_tx_done()) {
+    // pass -- \todo can this deadlock?
+  }
+  
+}
+
+
+
+
 //! length of transmit buffer in bytes. Choose a power of 2 for performance reasons (modulo operation below)
 #define TX_BUFFER_SIZE 128
 #define TX_IDX(__x) ((__x) % (TX_BUFFER_SIZE))
