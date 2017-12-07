@@ -36,12 +36,12 @@ void uart_tx_init() {
   UCSRxB(UART) |= _BV(TXENx(UART)); // enable transmitter.
 }
 
-void uart_tx_exit() __attribute__((naked)) __attribute__((section(".exit8"))); 
+void uart_tx_exit() __attribute__((naked)) __attribute__((section(".fini8"))); 
 void uart_tx_exit() {
 
   // make sure all characters have been sent.
   while(!uart_tx_done()) {
-    // pass -- \todo can this deadlock?
+    // pass -- \todo can this deadlock? Eg if another interrupt wfills the send queue?
   }
   
 }

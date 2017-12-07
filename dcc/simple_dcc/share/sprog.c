@@ -39,11 +39,8 @@
     execute direct programming 
 
     extensions:
-
-    - "M" -- direct mode programming (ie CVs are programmed direct)
     - "Q" -- exit. 
-    - "H" -- show help (ie list of all commands) -- to be implemented:
-    - "?" -- as "H"
+    - "?" -- show help (ie list of all commands) -- to be implemented:
 */
 
 #include "service_mode.h"
@@ -249,7 +246,6 @@ void sprog() {
 	break;
       case 'C': 
       case 'V':
-      case 'M':
 	if(is_dcc_on()) program_cv(argc, argv);
 	FPUTL(OK, stdout); // is this answer expected according to the sprog manual?
 	break;
@@ -273,7 +269,6 @@ void sprog() {
 	// output status -- to be done
 	FPUTL(OK,stdout); 
 	break;
-      case 'H': // to be implemented
       default:
 	fputs("Unknown Command: <", stdout); 
 	fputc(cmd[0], stdout);

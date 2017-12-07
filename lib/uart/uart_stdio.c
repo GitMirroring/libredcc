@@ -76,7 +76,7 @@ void stdio_init() {
 
 }
 
-void stdio_exit() __attribute__((naked)) __attribute__((section(".exit8"))); 
+void stdio_exit() __attribute__((naked)) __attribute__((section(".fini8"))); 
 void stdio_exit() {
 
   // ensure that any pending characters in the send queue are sent
