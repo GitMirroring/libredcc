@@ -24,7 +24,7 @@
     For ROCRAIL we need cmds:
 
     general:
-    - "S": return status -- simply returns "OK".
+    - "S": return status -- returns whether signal generation is on or off and "OK".
 
     running:
     - "-": Power Off
@@ -41,6 +41,7 @@
     extensions:
     - "Q" -- exit. 
     - "?" -- show help (ie list of all commands) -- to be implemented:
+    - "R" -- reset fault status
 */
 
 #include "service_mode.h"
@@ -161,27 +162,43 @@ void sprog_init() {
   encoder_init(); // \todo add this to the headers?
 }
 
+
+/** the following prompts are possible:
+   "P>" : Programmer mode?
+   "R>" : Running mode?
+   "L>" : bootLoader mode
+   "F>" : extension: Fault detected
+*/
+#define PROG_PROMPT EOLSTR "P> " 
+// #define RUN_PROMPT EOLSTR "R> "
+#define FAULT_PROMPT EOLSTR "Fault! P>" // EOLSTR "F> "
+
+static char* prompt = PROG_PROMPT;
+  
 void sprog() {
 
-  // send prompt
-  fputs(PROMPT, stdout); // "R> ": when is this prompt used? "L> " when we are in bootloader.
+  fputs(prompt, stdout); 
+
   
   while(NULL != r_fgets(line, INPUT_LINE_LEN + 1, stdin) /* may block if no input */) {
 
+    if (is_fault() )
+      prompt = FAULT_PROMPT;
+    else
+      prompt = PROG_PROMPT;
     
     // \todo delete the below if -- it catches a supset of the other if below.
-    if ((line[0] == ' ' ) && (line[1] == '\0')) {
-      fputs(PROMPT, stdout); 
-      continue;
-
-    }
+    // if ((line[0] == ' ' ) && (line[1] == '\0')) {
+    //      fputs(prompt, stdout); 
+    //   continue;
+    // }
+    
     // first token is cmd:
     char* const cmd = strtok(line, WHITE_SPACE); 
 
     if(cmd == NULL) {
       // read next line if this one was just an empty line and issue prompt
-      // fputs(PROMPT, stdout);
-      fputs(PROMPT, stdout);
+      fputs(prompt, stdout);
       continue;
     }
 
@@ -241,8 +258,9 @@ void sprog() {
 	FPUTL(OK, stdout); // is this answer expected according to the sprog manual?
 	break;
       case '+': 
-	dcc_on(); 
-	FPUTL(OK, stdout); // is this answer expected according to the sprog manual?
+	FPUTL(dcc_on() ? OK : FAIL, stdout); // is this answer
+					     // expected according to
+					     // the sprog manual?  
 	break;
       case 'C': 
       case 'V':
@@ -252,12 +270,8 @@ void sprog() {
       case 'Q':
 	dcc_off();
 	FPUTL("Exiting.", stdout);
-	// @todo wait here until all chars from the USART queue have
-	// been transmitted. -- or add a hook to exit for the usart
-	// part?
-	// send eof char to indicate we are done.
+	// send EOF char to indicate we are done.
 	fputc(EOF, stdout);
-	// while (!uart_tx_done());
 	fclose(stdout);
 	exit(0);
 	break;
@@ -266,8 +280,17 @@ void sprog() {
 	      "SPROG Ver 10\n", stdout);
 	break;
       case 'S':
-	// output status -- to be done
+	fputs("DCC signal generation is ", stdout);
+	FPUTL(is_dcc_on() ? "on.": "off.", stdout);
+	fputs("Faults: ", stdout);
+	char s[4]; // space to store 3 decimal digiet + nul.
+	fputs(utoa(get_fault(), s, 10), stdout);
+	FPUTL(is_fault() ? EOLSTR "Booster Overload!" : "", stdout);
 	FPUTL(OK,stdout); 
+	break;
+      case 'R':
+	reset_fault();
+	FPUTL(OK,stdout);
 	break;
       default:
 	fputs("Unknown Command: <", stdout); 
@@ -278,6 +301,6 @@ void sprog() {
     else {
       FPUTL("Command token too long or empty.", stdout); 
     }
-    fputs(PROMPT, stdout); // "R> ": when is this prompt used? "L> " when we are in bootloader.
+    fputs(prompt, stdout); 
   }
 }

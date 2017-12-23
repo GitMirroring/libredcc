@@ -54,7 +54,7 @@
     #define FAULT_PORT D
   #else
   #warning Unknown Chip -- need to define the OCxA pin.
-  #endif // _atmeage328p_
+  #endif // _atmega328p_
 
 #elif defined L620x
 #define DCC_PINS _BV(PB2)

@@ -31,7 +31,7 @@ extern "C" {
 #endif // cpp
 
   //! switches signal generation on
-  void dcc_on();
+  bit_t dcc_on();
 
   /** switches dcc signal generation off, however waits until current
       packet has been sent. Restart DCC with dcc_on() */
@@ -39,11 +39,11 @@ extern "C" {
 
   //! decide whether we compile with or without shortcut alarm
   // #define FAULT 1
-#undef FAULT
 
 #ifdef FAULT
   /*! \return whether a fault is triggered. */
   //#define is_fault() (PINx(FAULT_PORT) & _BV(FAULT_NOT_PIN)) == 0)
+
   //! switches dcc off immediately. 
   void emergency_dcc_off();
 #endif // FAULT

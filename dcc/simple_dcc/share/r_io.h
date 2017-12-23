@@ -31,7 +31,7 @@ extern "C" {
   //uint8_t r_fputs(const char* str, FILE* const stream);
 
 
-#warning "EOL is currently \\r"
+  // #warning "EOL is currently \\n"
 #define EOLSTR "\r"
 #define EOLCHAR '\r'
   //#define EOLSTR "\n"

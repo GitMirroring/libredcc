@@ -28,8 +28,6 @@ extern char line[];
 
 //! answer sent in response to successful commands.
 #define OK "OK" EOLSTR
-
-//! prompt
-#define PROMPT EOLSTR "P> "
+#define FAIL "FAIL" EOLSTR
 
 #endif

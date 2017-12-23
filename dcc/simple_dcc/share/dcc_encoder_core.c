@@ -133,6 +133,3 @@ void service_mode_off() {
   preamble_len = ENCODER_PREAMBLE_LEN;
   // mode = OP_MODE;
 }
-
-
-

@@ -60,14 +60,24 @@ void commit_packet(const dcc_packet* const packet);
 //! true if dcc power is on
 uint8_t is_dcc_on();
 
-//! switch dcc power on. 
-void dcc_on();
+//! switch dcc power on. @return whether successful
+bit_t dcc_on();
 
 //! switch dcc power off.
 void dcc_off();
 
-//! @return whether a hw fault has happened.
-// bit_t is_fault();
+//! whether dcc signal is being generated, or output 0/high impedance stated
+bit_t is_dcc_on();
+
+//! @return whether a hw fault has happened. Declared here, but defined in hw specific file.
+bit_t is_fault();
+
+//! reset fault counter. Declared here, but defined in hw specific file.
+void reset_fault();
+
+//! get counter of faults. Declared here, but defined in hw specific file.
+uint8_t get_fault();
+
 
 //! returns next bit of dcc signal (packets needs to have been set up somewhere
 uint8_t next_bit();

@@ -94,8 +94,21 @@ static inline uint8_t busy_with_last_packet() {
   return flag;
 }
 
-//! indicates a fault has happened.
+//! indicates how many fauls have happened since the last reset
 static volatile bit_t fault = 0;
+
+bit_t is_fault() {
+  return ! (PINx(FAULT_PORT) & _BV(FAULT_NOT_PIN));
+}
+
+uint8_t get_fault() {
+  return fault;
+}
+
+void reset_fault() {
+  fault = 0;
+}
+
 
 
 /*! 
@@ -119,10 +132,10 @@ void dcc_off() {
 /*! switches dcc signal generation on.
   Must not be called from an ISR.
   @post Global interrupts will be enabled */
-void dcc_on() {
+bit_t dcc_on() {
 
-  /* don´t do anything if we are not running altogether. */
-  if (is_dcc_on()) return;
+  /* don´t do anything if we are not running altogether or there is a fault. */
+  if (is_dcc_on() || is_fault() ) return false;
 
   // start timer with prescaler 8 
   TCCRxB(DCC_TIMER) = PRESCALER_8(DCC_TIMER); 
@@ -130,10 +143,14 @@ void dcc_on() {
 
 #ifdef FAULT
   // enable fault interrupt.
+  EIFR &= ~_BV(INTF0);
   EIMSK |= _BV(INT0); 
 #endif // FAULT
-
   commit_packet(&idle_packet);
+  commit_packet(&idle_packet);
+  commit_packet(&idle_packet);
+
+  return true;
 }
 
 #ifdef FAULT
@@ -159,7 +176,7 @@ ISR(INT0_vect)
 {
   // set dcc output pin to 0/high impedance and stop generating timer interrupts.
   dcc_signal_off();
-  fault = true;
+  if (fault != -1) fault++;
 }
 #endif // FAULT
 
@@ -228,8 +245,8 @@ void commit_packet(const dcc_packet* const new_packet) {
 
 /*! \return true (power_on) if we are currently generating a dcc
   signal, otherwise power_off. */
-inline uint8_t is_dcc_on() {
-  return (TCCRxB(DCC_TIMER) != 0);
+inline bit_t is_dcc_on() {
+  return TCCRxB(DCC_TIMER) != 0;
 }
 
 
