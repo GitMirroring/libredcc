@@ -40,14 +40,6 @@ extern "C" {
   //! decide whether we compile with or without shortcut alarm
   // #define FAULT 1
 
-#ifdef FAULT
-  /*! \return whether a fault is triggered. */
-  //#define is_fault() (PINx(FAULT_PORT) & _BV(FAULT_NOT_PIN)) == 0)
-
-  //! switches dcc off immediately. 
-  void emergency_dcc_off();
-#endif // FAULT
-  
 #ifdef __cplusplus
 }
 #endif

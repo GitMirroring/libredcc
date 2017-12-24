@@ -65,11 +65,11 @@ ISR(TIMERx_COMPA_vect(DCC_TIMER)) {
 
 inline static void dcc_signal_off() {
 
-  TCCRxB(DCC_TIMER) = 0; // timer off
   disable_dcc_signal();
+  TCCRxB(DCC_TIMER) = 0; // timer off
  
 #ifdef FAULT
-  //! disable level interrupt used for detecting a fault.
+  //! disable external level interrupt used for detecting a fault.
   EIMSK &= ~ _BV(INT0); 
 #endif // FAULT
 }
@@ -95,18 +95,18 @@ static inline uint8_t busy_with_last_packet() {
 }
 
 //! indicates how many fauls have happened since the last reset
-static volatile bit_t fault = 0;
+static volatile bit_t fault_count = 0;
 
 bit_t is_fault() {
-  return ! (PINx(FAULT_PORT) & _BV(FAULT_NOT_PIN));
+  return ( ! (PINx(FAULT_PORT) & FAULT_NOT_PINS)) || ( PINx(FAULT_PORT) & FAULT_PINS) ;
 }
 
-uint8_t get_fault() {
-  return fault;
+uint8_t get_fault_count() {
+  return fault_count;
 }
 
-void reset_fault() {
-  fault = 0;
+void reset_fault_count() {
+  fault_count = 0;
 }
 
 
@@ -123,8 +123,8 @@ void reset_fault() {
    at the beginning of the preamble (possibly minus 1 bit)
  */
 void dcc_off() {
-  while(busy_with_last_packet() && !fault) {
-    // \todo: are we stuck here?
+  while(busy_with_last_packet() && is_dcc_on()) {
+    // wait. is_dcc_on ensures is that we do not deadlock when a fault occurs.
   }
   dcc_signal_off();
 }
@@ -137,7 +137,7 @@ bit_t dcc_on() {
   /* don´t do anything if we are not running altogether or there is a fault. */
   if (is_dcc_on() || is_fault() ) return false;
 
-  // start timer with prescaler 8 
+  // start timer with prescaler 8.
   TCCRxB(DCC_TIMER) = PRESCALER_8(DCC_TIMER); 
   enable_dcc_signal();
 
@@ -146,6 +146,8 @@ bit_t dcc_on() {
   EIFR &= ~_BV(INTF0);
   EIMSK |= _BV(INT0); 
 #endif // FAULT
+
+  // send three idle packets to clear our throat.
   commit_packet(&idle_packet);
   commit_packet(&idle_packet);
   commit_packet(&idle_packet);
@@ -155,28 +157,18 @@ bit_t dcc_on() {
 
 #ifdef FAULT
 
-//! @return whether a hw fault has happened.
-//bit_t is_fault() {
-//  return fault;
-//}
-  
 /*! switch off dcc signal generation immediately. 
 
   Sets the DCC output to 0 or neutral and aborts the current package
   being sent. Does some cleanup of states to ensure a smooth restart
   of dcc generation when the dcc generarion resumes via a call
   dcc_on(). 
-
-  To be called from an ISR
-
- */
-
-//static inline void emergency_dcc_off()
+*/
 ISR(INT0_vect) 
 {
   // set dcc output pin to 0/high impedance and stop generating timer interrupts.
   dcc_signal_off();
-  if (fault != -1) fault++;
+  if (fault_count != -1) fault_count++;
 }
 #endif // FAULT
 
@@ -213,14 +205,16 @@ void init_encoder() {
 
 #ifdef FAULT
 
-/** this assumes the shortcut signal is given via an open-collector
-    output pulled to zero */
+/** This assumes the shortcut signal is given via an open-collector
+    output pulled to zero. */
 void init_shortcut() __attribute__((naked)) __attribute__((section(".init8")));
 void init_shortcut() {
   
-  // make FAULT_PIN input and pull it up.
-  DDRx(FAULT_PORT) &= ~ _BV(FAULT_NOT_PIN);
-  PORTx(FAULT_PORT) |= _BV(FAULT_NOT_PIN);
+  // Make FAULT_PINS input and pull them up or down.
+  DDRx(FAULT_PORT) &= ~ ( FAULT_NOT_PINS || FAULT_PINS );
+  PORTx(FAULT_PORT) |= FAULT_NOT_PINS;
+  PORTx(FAULT_PORT) &= ~FAULT_PINS;
+  
 
   // trigger external intrrupt by zero level.
   EICRA &= ~ (_BV(ISC00) || _BV(ISC01));
@@ -236,7 +230,7 @@ void init_shortcut() {
 we must make sure this is translated into something atomic 
 blocks hard on flag! Must not be called from an ISR **/
 void commit_packet(const dcc_packet* const new_packet) {
-  while(flag && !fault); // wait until last packet has been processed
+  while(flag && is_dcc_on()); // wait until last packet has been processed
                // better sleep here instead?
   packet = *new_packet; // this operation is not atmic, it copies the packet
   flag = 1; // but should not do any harm, because this one is atomic

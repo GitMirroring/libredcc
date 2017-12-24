@@ -283,13 +283,17 @@ void sprog() {
 	fputs("DCC signal generation is ", stdout);
 	FPUTL(is_dcc_on() ? "on.": "off.", stdout);
 	fputs("Faults: ", stdout);
-	char s[4]; // space to store 3 decimal digiet + nul.
-	fputs(utoa(get_fault(), s, 10), stdout);
-	FPUTL(is_fault() ? EOLSTR "Booster Overload!" : "", stdout);
+	char s[4]; // space to store 3 decimal digits + \0.
+	fputs(
+	      utoa(
+		   get_fault_count(), NULL, 10
+		   ),
+	      stdout);
+	FPUTL(is_fault() ? EOLSTR "Booster Overload!" : EOLSTR, stdout);
 	FPUTL(OK,stdout); 
 	break;
       case 'R':
-	reset_fault();
+	reset_fault_count();
 	FPUTL(OK,stdout);
 	break;
       default:

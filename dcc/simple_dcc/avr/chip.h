@@ -17,7 +17,6 @@
  * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef CHIP_H
 #define CHIP_H
 
@@ -39,7 +38,7 @@
     #define ENABLE_NOT_PINS 0
     #define DCC_PINS 0
     #define DCC_NOT_PINS 0
-    #define FAULT_NOT_PIN PD2
+    #define FAULT_NOT_PINS _BV(PD2)
     #define FAULT_PORT D
 
   #elif __AVR_ATmega32U4__
@@ -50,7 +49,8 @@
     #define DCC_NOT_PINS 0
     #define ENABLE_PINS 0
     #define ENABLE_NOT_PINS _BV(PB6) // IO10
-    #define FAULT_NOT_PIN PD0
+    #define FAULT_NOT_PINS _BV(PD0)
+    #define FAULT_PINS 0
     #define FAULT_PORT D
   #else
   #warning Unknown Chip -- need to define the OCxA pin.

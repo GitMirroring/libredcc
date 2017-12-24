@@ -73,10 +73,10 @@ bit_t is_dcc_on();
 bit_t is_fault();
 
 //! reset fault counter. Declared here, but defined in hw specific file.
-void reset_fault();
+void reset_fault_count();
 
 //! get counter of faults. Declared here, but defined in hw specific file.
-uint8_t get_fault();
+uint8_t get_fault_count();
 
 
 //! returns next bit of dcc signal (packets needs to have been set up somewhere
