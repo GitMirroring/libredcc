@@ -10,7 +10,9 @@ void sprog();
 //! sets up sprog() initialially
 void sprog_init();
 
-//! an sprog command is maximally 64 chars long including the terminating \r
+//! an sprog command is maximally 64 chars long including the terminating \r or \nul respectively.
+// This should fit the longest command:
+// "o b00000000 b00000000 b00000000 b00000000 b00000000 b00000000\r" = 6*10 + 3 = 63 char.
 #define INPUT_LINE_LEN 64 
 
 //! store maximally 64 chars plus the terminating null char.
