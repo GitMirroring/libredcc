@@ -24,33 +24,48 @@
 #include <dcc.h>
 #include <share/dcc_encoder_core.h>
 
-// initial command to sent.
+// short loco address to use.
+#define ADDR 0x3 
+
+// initial commands to send.
 dcc_packet loco = {
  len: 4,
- pp: { byte: {0x03, 0x3F, 0x80} }
+ pp: { byte: {ADDR, 0x3F, 0x80} } // forward and stop.
 };
 
 dcc_packet func = {
  len: 3,
- pp: { byte : {3, 0x91} }
+ pp: { byte : {ADDR, 0x91} } // switch f0 (lights) and f1 on
 };
 
-/** create a short address command that sets the 128-speed  **/
+/** updte  short address command thatx sets the 128-speed  **/
 inline void update_speed(dcc_packet* const cmd, const uint8_t speed) {
   cmd->pp.byte[2] &= 0x80; // leave direction bit untouched
   cmd->pp.byte[2] |= (speed & 0x7f);
 }
 
+
+/** flip direction bit in a 128 Speed Step Control dcc packet with
+    a short address.
+    @param cmd 128 Speed Step Control packet to work on
+*/
 inline void flip_dir(dcc_packet* const cmd) {
   cmd->pp.byte[2] ^= 0x80; 
 }
 
+/** flip a function bit in a Function Group One Instruction dcc packet with
+    a short address. 
+    @param cmd Function Group One Instruction packet to work on.
+ */
 inline void toggle_function(dcc_packet* const cmd, uint8_t func) {
   if (func > 4) return;
   if (func == 0) func = 4;
   cmd->pp.byte[1] ^= 1 << (func-1);
 }
 
+/** set the byte of a dcc packet to the xor checksom value.
+    @param cmd dcc packet to update
+*/
 inline void update_xor(dcc_packet* cmd) {
   cmd->len--;
   uint8_t checksum = xor_checksum(cmd);
