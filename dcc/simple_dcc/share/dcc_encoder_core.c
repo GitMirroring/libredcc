@@ -21,7 +21,6 @@
 
 dcc_packet packet = {.len = 0}; 
 
-
 /** holds number of 1s to send in the preamble -- this is different for operations and progeamming mode. \todo remove volatile here -- because it will be checked within functions that exist without looping on this?
  */
 volatile uint8_t preamble_len = ENCODER_PREAMBLE_LEN;
