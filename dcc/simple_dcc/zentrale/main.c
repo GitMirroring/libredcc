@@ -25,12 +25,12 @@
 #include <share/dcc_encoder_core.h>
 
 // short loco address to use.
-#define ADDR 0x3 
+#define ADDR 3
 
 // initial commands to send.
 dcc_packet loco = {
  len: 4,
- pp: { byte: {ADDR, 0x3F, 0x80} } // forward and stop.
+ pp: { byte: {ADDR, 0x3F, 0x80} } // reverse and stop.
 };
 
 dcc_packet func = {
