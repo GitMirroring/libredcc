@@ -15,9 +15,15 @@ PROGRAMMER ?= arduino
 PRG = main
 OBJ = $(PRG).o ../avr/dcc_encoder_hw.o ../share/dcc_encoder_core.o
 
-LIBS = -ldcc 
+LIBS = -ldcc -luart -lacm
 
 OPTIMIZE = -O2
+
+ifeq ($(MCU_TARGET), atmega32u4)
+FEATURES = -u acm_init
+else
+FEATURES = -u uart_init -u stdio_init #-u lok
+endif
 
 DEFS = -D F_CPU=$(F_CPU) -D DEBUG=5 -D PLAIN=1 -D FAULT=1 # -D MOTOR_SHIELD # #-D L620x=1 #-D PLAIN=1 # -D XDUINO_SHIELD=1 #
 INCLUDE_DIRS = -I ../../include -I ../../../include -I ../
