@@ -20,9 +20,19 @@
 
 /** @file @todo should I do this for the bbc micro bit? What inputs and output does that have? */
 
+#include <stdio.h>
+
 #include <avr/interrupt.h>
 #include <dcc.h>
 #include <share/dcc_encoder_core.h>
+
+// remote control
+#include "irremote/IRremote.h"
+#include "../ir/remote_keys.h"
+#include "../ir/ir_setup.h"
+
+// LED display
+#include "display/TM1637Display.h"
 
 // short loco address to use.
 #define ADDR 3
@@ -38,42 +48,57 @@ dcc_packet func = {
  pp: { byte : {ADDR, 0x91} } // switch f0 (lights) and f1 on
 };
 
-/** updte  short address command thatx sets the 128-speed  **/
-inline void update_speed(dcc_packet* const cmd, const uint8_t speed) {
-  cmd->pp.byte[2] &= 0x80; // leave direction bit untouched
-  cmd->pp.byte[2] |= (speed & 0x7f);
-}
 
-
-/** flip direction bit in a 128 Speed Step Control dcc packet with
-    a short address.
-    @param cmd 128 Speed Step Control packet to work on
-*/
-inline void flip_dir(dcc_packet* const cmd) {
-  cmd->pp.byte[2] ^= 0x80; 
-}
-
-/** flip a function bit in a Function Group One Instruction dcc packet with
-    a short address. 
-    @param cmd Function Group One Instruction packet to work on.
- */
-inline void toggle_function(dcc_packet* const cmd, uint8_t func) {
-  if (func > 4) return;
-  if (func == 0) func = 4;
-  cmd->pp.byte[1] ^= 1 << (func-1);
-}
-
-/** set the byte of a dcc packet to the xor checksom value.
+/** set the checksum byte of a dcc packet from its data bytes
     @param cmd dcc packet to update
 */
-inline void update_xor(dcc_packet* cmd) {
+inline static void update_xor(dcc_packet* const cmd) {
   cmd->len--;
-  uint8_t checksum = xor_checksum(cmd);
+  const uint8_t checksum = xor_checksum(cmd);
   cmd->pp.byte[cmd->len] = checksum;
   cmd->len++;
 }
 
+
+/** update the  128-speed step of a short address command  **/
+inline static void update_speed(dcc_packet* const cmd, const uint8_t speed) {
+  cmd->pp.byte[2] &= 0x80; // leave direction bit untouched
+  cmd->pp.byte[2] |= (speed & 0x7f);
+  update_xor(cmd);
+}
+
+
+/** flip direction bit of a 128 speed step dcc packet with short address. 
+    @param cmd 128 Speed Step Control packet to work on
+*/
+inline void flip_dir(dcc_packet* const cmd) {
+  cmd->pp.byte[2] ^= 0x80;
+  update_xor(cmd);
+}
+
+/** flip a function bit in a Function Group One Instruction dcc packet with
+    a short address, ie F1,F2,F3,F4 and F0/FL
+    @param cmd Function Group One Instruction packet to work on.
+ */
+inline void toggle_function(dcc_packet* const cmd, uint8_t func) {
+  if (func > 5) return;
+  if (func == 0) func = 5;
+  cmd->pp.byte[1] ^= 1 << (func-1);
+  update_xor(cmd);
+}
+
+
+IRrecv irrecv;
+decode_results results;
+
+TM1637Display display;
+
+
 int main(void) {
+
+
+  display.setBrightness(3);
+  irrecv.enableIRIn();
 
   update_xor(&loco);
   update_xor(&func);
@@ -84,11 +109,35 @@ int main(void) {
 
   dcc_on();
 
-  while(is_dcc_on()) {
-    // while(1) {
-    // read speed and update
-    // read buttons and poti if any.
+  //while(is_dcc_on()) {
+  while(1) {
     
+    if (irrecv.decode(&results)) {
+      const char* s =  get_keyname(results);
+      if(s) {
+	fputs("Key: ", stdout);
+	fputs(s, stdout);
+	fputs("\r\n", stdout);
+	const uint8_t n = get_key_numval(results.value);
+	if (n != 128) display.showNumberDec(n);
+      } else {
+	fprintf(stdout, "Code: %lx\r\n", results.value);
+      }
+
+      switch(results.value) {
+      case KEY_0:
+	toggle_function(&func, 0);
+	break;
+      case KEY_1:
+	toggle_function(&func, 1);
+	break;
+      case KEY_PLAY:
+	flip_dir(&loco);
+	break;
+      }
+      irrecv.resume(); // Receive the next value
+    }
+
     // dcc_on(); // debug
 
     commit_packet(&loco);
@@ -97,6 +146,3 @@ int main(void) {
 
   return 0;
 }
-
-
-

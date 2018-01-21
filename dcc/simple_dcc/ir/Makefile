@@ -13,7 +13,7 @@ PROGRAMMER ?= arduino
 
 
 PRG = ir
-OBJ = $(PRG).o irremote/irRecv.o irremote/IRremote.o#../avr/dcc_encoder_hw.o ../share/dcc_encoder_core.o
+OBJ = $(PRG).o irremote/irRecv.o irremote/IRremote.o #../avr/dcc_encoder_hw.o ../share/dcc_encoder_core.o
 OBJ += irremote/ir_Aiwa.o irremote/ir_NEC.o irremote/ir_Denon.o irremote/ir_Dish.o irremote/ir_JVC.o irremote/ir_Lego_PF.o  irremote/ir_LG.o irremote/ir_Mitsubishi.o irremote/ir_NEC.o irremote/ir_Panasonic.o irremote/irPronto.o irremote/ir_RC5_RC6.o irremote/ir_Samsung.o irremote/ir_Sanyo.o  irremote/ir_Sony.o irremote/ir_Whynter.o irremote/irSend.o
 
 OBJ += display/TM1637Display.o

@@ -31,7 +31,7 @@
 //------------------------------------------------------------------------------
 // Information for the Interrupt Service Routine
 //
-#define RAWBUF  101  // Maximum length of raw duration buffer
+#define RAWBUF  101  // Maximum length of raw duration buffer // warning new datatype needed if we extend beyond 255!
 
 typedef
 	struct {
@@ -41,8 +41,8 @@ typedef
 		uint8_t       blinkpin;
 		uint8_t       blinkflag;       // true -> enable blinking of pin on IR processing
 		uint8_t       rawlen;          // counter of entries in rawbuf
-		unsigned int  timer;           // State timer, counts 50uS ticks.
-		unsigned int  rawbuf[RAWBUF];  // raw data
+                uint16_t  timer;           // State timer, counts 50uS ticks.
+		uint16_t  rawbuf[RAWBUF];  // raw data
 		uint8_t       overflow;        // Raw buffer overflow occurred
 	}
 irparams_t;
@@ -81,9 +81,9 @@ EXTERN  volatile irparams_t  irparams;
 #define MARK_EXCESS    100
 
 // Upper and Lower percentage tolerances in measurements
-#define TOLERANCE       25
-#define LTOL            (1.0 - (TOLERANCE/100.))
-#define UTOL            (1.0 + (TOLERANCE/100.))
+// #define TOLERANCE       25
+#define LTOL            (1.0 - (29/100.)) // for 58: 25 // 29
+#define UTOL            (1.0 + (38/100.)) // for 58: 48 // 38
 
 // Minimum gap between IR transmissions
 #define _GAP            5000

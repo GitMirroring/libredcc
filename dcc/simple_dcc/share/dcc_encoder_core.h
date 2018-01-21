@@ -25,6 +25,13 @@
 #include <share/dcc_encoder_core.h>
 #include <avr/types.h>
 
+
+#ifdef __cplusplus
+extern "C" {
+#endif // cpp
+
+
+
 //! number of one-bits to be sent as preamble.
 //! \todo Do I needd to export this as now we have service mode on and off in this compilation unit?
 extern uint8_t volatile preamble_len;
@@ -97,4 +104,8 @@ void service_mode_on();
 //! Switch encoder to operations mode.
 void service_mode_off();
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif

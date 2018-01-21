@@ -42,6 +42,8 @@
 #define ONE_TICKS ((HALF_PERIOD_1 * F_CPU_MHZ) / PRESCALER)
 #define ZERO_TICKS (2*ONE_TICKS)
 
+void hook(const uint8_t, const uint8_t);
+
 /**
    ISR that generates the DCC signal. It queries next_bit to see
    whether it needs to encode a 0 or 1 bit next. 
@@ -56,13 +58,17 @@ ISR(TIMERx_COMPA_vect(DCC_TIMER)) {
 
   toggle_dcc();
   toggle++;
-  
+
   // load new period only every second time:
   if((toggle & 0x1) == 0) {
     OCRxA(DCC_TIMER) = next_bit() ? ONE_TICKS : ZERO_TICKS;
   }
+  else {
+    const uint8_t  irdata = (PINB & _BV(PB0)) ? 1 : 0; // SPACE : MARK
+    hook( (OCRxA(DCC_TIMER) == ONE_TICKS) ? 1 : 2, irdata);
+  }
 }
-
+  
 inline static void dcc_signal_off() {
 
   disable_dcc_signal();
