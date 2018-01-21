@@ -14,7 +14,9 @@ PROGRAMMER ?= arduino
 
 PRG = ir
 OBJ = $(PRG).o irremote/irRecv.o irremote/IRremote.o#../avr/dcc_encoder_hw.o ../share/dcc_encoder_core.o
-OBJ += irremote/ir_Aiwa.o irremote/ir_NEC.o irremote/ir_Denon.o irremote/ir_Dish.o irremote/ir_JVC.o irremote/ir_Lego_PF.o  irremote/ir_LG.o irremote/ir_Mitsubishi.o irremote/ir_NEC.o irremote/ir_Panasonic.o irremote/irPronto.o irremote/ir_RC5_RC6.o irremote/ir_Samsung.o irremote/ir_Sanyo.o  irremote/ir_Sony.o irremote/ir_Whynter.o irremote/irSend.o 
+OBJ += irremote/ir_Aiwa.o irremote/ir_NEC.o irremote/ir_Denon.o irremote/ir_Dish.o irremote/ir_JVC.o irremote/ir_Lego_PF.o  irremote/ir_LG.o irremote/ir_Mitsubishi.o irremote/ir_NEC.o irremote/ir_Panasonic.o irremote/irPronto.o irremote/ir_RC5_RC6.o irremote/ir_Samsung.o irremote/ir_Sanyo.o  irremote/ir_Sony.o irremote/ir_Whynter.o irremote/irSend.o
+
+OBJ += display/TM1637Display.o
 #irremote/ir_Sharp.o
 #ir_Template.o
 
@@ -33,7 +35,7 @@ FEATURES = -u uart_init -u stdio_init #-u lok
 endif
 
 DEFS = -D F_CPU=$(F_CPU) -U DEBUG -D PLAIN=1 -D FAULT=1 # -D MOTOR_SHIELD # #-D L620x=1 #-D PLAIN=1 # -D XDUINO_SHIELD=1 #
-INCLUDE_DIRS = -I ../../include -I ../../../include -I ../ -I irremote
+INCLUDE_DIRS = -I ../../include -I ../../../include -I ../ -I irremote -I display
 LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/acm/
 
 CXX = avr-g++
