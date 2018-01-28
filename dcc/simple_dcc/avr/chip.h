@@ -28,6 +28,9 @@
 //! timer for dcc timings
 #define DCC_TIMER 2
 
+//! timer for ir reciever:
+#define IR_TIMER 0
+
 #ifdef PLAIN
 // pin DCC PB3 is selected implicitly -- same as ENABLE_PINS
   #ifdef __AVR_ATmega328P__  

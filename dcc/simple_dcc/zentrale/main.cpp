@@ -59,14 +59,31 @@ inline static void update_xor(dcc_packet* const cmd) {
   cmd->len++;
 }
 
-
-/** update the  128-speed step of a short address command  **/
-inline static void update_speed(dcc_packet* const cmd, const uint8_t speed) {
+/** update the  128-speed step of a short address command. 
+ @todo not used / not tested **/
+inline static void set_speed128(dcc_packet* const cmd, const uint8_t speed) {
   cmd->pp.byte[2] &= 0x80; // leave direction bit untouched
   cmd->pp.byte[2] |= (speed & 0x7f);
   update_xor(cmd);
 }
 
+inline static void inc_speed128(dcc_packet* const cmd) {
+  uint8_t speed = cmd->pp.byte[2] & 0x7F;
+  cmd->pp.byte[2] &= 0x80;
+  if(speed < 2) speed = 2;
+  else if(speed <  0x7F) speed++;
+  cmd->pp.byte[2] |= speed;
+  update_xor(cmd);
+}
+
+inline static void dec_speed128(dcc_packet* const cmd) {
+  uint8_t speed = cmd->pp.byte[2] & 0x7F;
+  cmd->pp.byte[2] &= 0x80;
+  if(speed > 2) speed--;
+  else speed = 0;
+  cmd->pp.byte[2] |= speed;
+  update_xor(cmd);
+}
 
 /** flip direction bit of a 128 speed step dcc packet with short address. 
     @param cmd 128 Speed Step Control packet to work on
@@ -86,6 +103,8 @@ inline void toggle_function(dcc_packet* const cmd, uint8_t func) {
   cmd->pp.byte[1] ^= 1 << (func-1);
   update_xor(cmd);
 }
+
+
 
 
 IRrecv irrecv;
@@ -133,6 +152,26 @@ int main(void) {
 	break;
       case KEY_PLAY:
 	flip_dir(&loco);
+	break;
+      case KEY_PREV:
+	for(int i = 0; i < 10; i++)
+	  dec_speed128(&loco);
+	break;
+      case KEY_NEXT:
+	for(int i = 0; i < 10; i++)
+	  inc_speed128(&loco);
+	break;
+      case KEY_EQ:
+	set_speed128(&loco, 0); // STOP
+	break;
+      case KEY_CH:
+	set_speed128(&loco, 1); // EMERGENCY STOP
+	break;
+      case KEY_PLUS:
+	dcc_on();
+	break;
+      case KEY_MINUS:
+	dcc_off();
 	break;
       }
       irrecv.resume(); // Receive the next value

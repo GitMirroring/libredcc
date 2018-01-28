@@ -64,8 +64,8 @@ ISR(TIMERx_COMPA_vect(DCC_TIMER)) {
     OCRxA(DCC_TIMER) = next_bit() ? ONE_TICKS : ZERO_TICKS;
   }
   else {
-    const uint8_t  irdata = (PINB & _BV(PB0)) ? 1 : 0; // SPACE : MARK
-    hook( (OCRxA(DCC_TIMER) == ONE_TICKS) ? 1 : 2, irdata);
+  // const uint8_t  irdata = (PINB & _BV(PB0)) ? 1 : 0; // SPACE : MARK
+  //  hook( (OCRxA(DCC_TIMER) == ONE_TICKS) ? 1 : 2, irdata);
   }
 }
   
