@@ -1,8 +1,14 @@
-#include <speed128.cpp>
+#include "speed128.h"
 
-Speed128::Speed128(const uint16_t address) {
+Speed128::Speed128(const uint8_t addr) :
+  DCC_Packet(
+	     4,
+	     (uint8_t[MAX_PACKET_LEN] ){addr, 0x3F, 0x00}) {};
 
-  this->len = 4;
-  this->byte: {A
-  
-}
+FuncOne::FuncOne(const uint8_t addr) :
+  DCC_Packet(3,
+	     (uint8_t[MAX_PACKET_LEN]){addr, 0x80 }) {};
+
+
+
+
