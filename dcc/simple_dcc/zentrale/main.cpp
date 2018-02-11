@@ -17,7 +17,6 @@
  * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 /** @file @todo should I do this for the bbc micro bit? What inputs and output does that have? */
 
 #include <stdio.h>
@@ -44,9 +43,22 @@
 
 uint8_t addr = ADDR;
 
+
+struct Entry {
+  const uint8_t addr;
+  Speed128 loco;
+  FuncOne func;
+  Entry(uint8_t _addr) : addr(_addr), loco(_addr), func(_addr) {};
+  Entry(): Entry(0) {};
+};
+
+Entry entry[10];
+
+
+
 // initial commands to send.
-class Speed128 loco(addr);
-class FuncOne func(addr);
+Speed128 loco(addr);
+FuncOne func(addr);
 
 IRrecv irrecv;
 decode_results results;
@@ -129,8 +141,6 @@ int main(void) {
       }
       irrecv.resume(); // Receive the next value
     }
-
-    // dcc_on(); // debug
 
     commit_packet(&loco);
     commit_packet(&func);
