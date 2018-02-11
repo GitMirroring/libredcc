@@ -31,32 +31,34 @@
 #include "../ir/ir_setup.h"
 
 // LED display
-#include "display/TM1637Display.h"
+// #include "display/TM1637Display.h"
 
 #include "speed128.h"
+
+// debug
+#include "display/s7.h"
+
 
 // short loco address to use.
 #define ADDR 3
 
+uint8_t addr = ADDR;
+
 // initial commands to send.
-class Speed128 loco(ADDR);
-class FuncOne func(ADDR);
+class Speed128 loco(addr);
+class FuncOne func(addr);
 
 IRrecv irrecv;
 decode_results results;
 
-TM1637Display display;
-
-
 int main(void) {
 
-
-  display.setBrightness(3);
   irrecv.enableIRIn();
 
   sei();
-
   dcc_on();
+
+  fprintf(s7, "A %2hhx", addr);
 
   //while(is_dcc_on()) {
   while(1) {
@@ -68,7 +70,7 @@ int main(void) {
 	fputs(s, stdout);
 	fputs("\r\n", stdout);
 	const uint8_t n = get_key_numval(results.value);
-	if (n != 128) display.showNumberDec(n);
+	if (n != 128) fprintf(s7, "\n%d", n);
       } else {
 	fprintf(stdout, "Code: %lx\r\n", results.value);
       }
@@ -76,32 +78,53 @@ int main(void) {
       switch(results.value) {
       case KEY_0:
 	func.toggle_function(0);
+	fputs("\nF0", s7);
 	break;
       case KEY_1:
 	func.toggle_function(1);
+	fputs("\nF1", s7);
 	break;
       case KEY_PLAY:
 	loco.flip_dir();
+	fputs("\nREV", s7);
 	break;
       case KEY_PREV:
-	for(int i = 0; i < 10; i++)
+	for(int i = 0; i < 10; i++) 
 	  loco.dec_speed();
+	fputs("\nSLOW", s7);
 	break;
       case KEY_NEXT:
 	for(int i = 0; i < 10; i++)
-	  loco.inc_speed(); 
+	  loco.inc_speed();
+	fputs("\nFAST", s7);
 	break;
       case KEY_EQ:
 	loco.set_speed(0); // STOP
+	fputs("\nSTOP", s7);
 	break;
       case KEY_CH:
 	loco.set_speed(1); // EMERGENCY STOP
+	fputs("\nEMRG", s7);
 	break;
       case KEY_PLUS:
 	dcc_on();
+	fputs("\nON", s7);
 	break;
       case KEY_MINUS:
 	dcc_off();
+	fputs("\nOFF", s7);
+	break;
+      case KEY_CH_MINUS:
+	addr--;
+	loco.set_short_addr(addr);
+	func.set_short_addr(addr);
+	fprintf(s7, "\nA %2hhx", addr);
+	break;
+      case KEY_CH_PLUS:
+	addr++;
+	loco.set_short_addr(addr);
+	func.set_short_addr(addr);
+	fprintf(s7, "\nA %2hhx", addr);
 	break;
       }
       irrecv.resume(); // Receive the next value

@@ -42,7 +42,7 @@ CXX = avr-g++
 CC = avr-gcc
 AS = avr-gcc
 
-CFLAGS = -std=gnu++11 -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) $(DEFS) $(INCLUDE_DIRS) # -fno-jump-tables -
+CFLAGS = -std=gnu++14 -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) $(DEFS) $(INCLUDE_DIRS) # -fno-jump-tables -
 CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics 
 #CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics -fexceptions
 

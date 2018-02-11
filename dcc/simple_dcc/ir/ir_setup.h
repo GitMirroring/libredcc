@@ -58,7 +58,7 @@ static inline const char* get_keyname(decode_results& results) {
       }
 }
 
-static inline uint8_t get_key_numval(const int code) {
+static inline uint8_t get_key_numval(const unsigned long code) {
       switch(code) {
       case KEY_REPEAT :
 	return 128;

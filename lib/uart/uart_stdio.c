@@ -44,7 +44,7 @@
  */   
 static int uart_put(const char c, FILE* const stream) {
   uart_putc_buffered(c);
-  return 0;
+  return 0; // return c???
 }
 
 

@@ -22,6 +22,12 @@ struct DCC_Packet: public dcc_packet {
     this->pp.byte[this->len] = checksum;
     this->len++;
   }
+
+  void set_short_addr(const uint8_t addr) {
+    this->pp.byte[0] = addr & 0x7F;
+    this->update_xor();
+  }
+  
 };
 
 class Speed128: public DCC_Packet {
