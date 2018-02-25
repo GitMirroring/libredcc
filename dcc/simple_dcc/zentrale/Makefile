@@ -35,12 +35,11 @@ LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARG
 CXX = avr-g++
 CC = avr-gcc
 AS = avr-gcc
+LD = avr-g++
 
 CFLAGS = -std=gnu++11 -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) $(DEFS) $(INCLUDE_DIRS) # -fno-jump-tables -
 CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics 
 #CXXFLAGS = $(CFLAGS) -fno-threadsafe-statics -fexceptions
-
-
 
 
 LDFLAGS = -g -Wall $(OPTIMIZE) -mmcu=$(MCU_TARGET) $(FEATURES) $(LIB_DIRS) 
@@ -61,7 +60,7 @@ all: hex ehex
 
 #linking:
 $(PRG).elf: $(OBJ)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LIBS)
+	$(LD) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LIBS)
 
 $(LIB_DIR)/lib%.a: 
 	$(MAKE) -C $@

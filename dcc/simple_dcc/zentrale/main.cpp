@@ -17,7 +17,13 @@
  * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-/** @file @todo should I do this for the bbc micro bit? What inputs and output does that have? */
+/**
+ @todo TEST emergence stop goes to all locos and resets their speed.
+ @todo analog drive for A0?
+ @todo TEST send idle command when there is no command at all to send.
+ @todo on power on sometimes the display stays dark
+ @todo reset display to address display after about 1 sec.
+ */
 
 #include <stdio.h>
 
@@ -29,122 +35,211 @@
 #include "../ir/remote_keys.h"
 #include "../ir/ir_setup.h"
 
-// LED display
-// #include "display/TM1637Display.h"
-
 #include "speed128.h"
 
-// debug
+// display
 #include "display/s7.h"
+
 
 
 // short loco address to use.
 #define ADDR 3
 
-uint8_t addr = ADDR;
-
-
 struct Entry {
-  const uint8_t addr;
+
+private:
+  uint8_t addr;
+public:
+  static uint8_t num_entries; // = 0;
   Speed128 loco;
   FuncOne func;
-  Entry(uint8_t _addr) : addr(_addr), loco(_addr), func(_addr) {};
-  Entry(): Entry(0) {};
+  Entry(const uint8_t _addr) : addr(_addr), loco(_addr), func(_addr) {};
+  Entry(): Entry(0) {
+    num_entries++;
+  };
+  void commit() {
+    if(this->addr != 0) {
+      commit_packet(&(this->loco));
+      commit_packet(&(this->func));
+    }
+  }
+  uint8_t getAddr() {
+    return this->addr;
+  }
+  
+#define NUM_ENTRIES 3
+  static Entry entries[NUM_ENTRIES];
+  static Entry* get(const uint8_t addr) {
+    if(addr != 0) {
+      for(auto &e : entries) 
+	if(e.addr == addr) return &e;
+    }
+    return NULL;
+  }
+
+  static Entry* add(const uint8_t addr) {
+    if(addr == 0) return NULL;
+
+    for(auto &e: entries)
+      if(e.addr == 0) {
+	e.loco.set_short_addr(addr);
+	e.func.set_short_addr(addr);
+	e.addr = addr;
+	num_entries++;
+	return &e;
+      }
+    return NULL;
+  }  
 };
 
-Entry entry[10];
+uint8_t Entry::num_entries = 0;
+Entry Entry::entries[NUM_ENTRIES] =  { [0] = Entry(ADDR) };
+
+//Entry Entry::entries[NUM_ENTRIES];
 
 
-
-// initial commands to send.
-Speed128 loco(addr);
-FuncOne func(addr);
-
-IRrecv irrecv;
-decode_results results;
+static IRrecv irrecv;
+static decode_results results;
+static uint8_t addr = ADDR;
 
 int main(void) {
 
   irrecv.enableIRIn();
-
   sei();
   dcc_on();
 
+  Entry* current = Entry::get(addr);
   fprintf(s7, "A %2hhx", addr);
 
   //while(is_dcc_on()) {
   while(1) {
     
     if (irrecv.decode(&results)) {
-      const char* s =  get_keyname(results);
-      if(s) {
-	fputs("Key: ", stdout);
-	fputs(s, stdout);
-	fputs("\r\n", stdout);
-	const uint8_t n = get_key_numval(results.value);
-	if (n != 128) fprintf(s7, "\n%d", n);
-      } else {
-	fprintf(stdout, "Code: %lx\r\n", results.value);
+      /* const char* const s =  get_keyname(results);
+	 if(s) {
+	 fputs("Key: ", stdout);
+	 fputs(s, stdout);
+	 fputs("\r\n", stdout);
+	 const uint8_t n = get_key_numval(results.value);
+	 if (n != 128) fprintf(s7, "\n%d", n);
+	 } else {
+	 fprintf(stdout, "Code: %lx\r\n", results.value);
+	 }
+      */
+
+      if(current != NULL) {       // state: loco address is in use
+	switch(results.value) {
+	case KEY_0:
+	  current->func.toggle_function(0);
+	  fputs("\nF0", s7);
+	  break;
+	case KEY_1:
+	  current->func.toggle_function(1);
+	  fputs("\nF1", s7);
+	  break;
+	case KEY_PLAY:
+	  current->loco.flip_dir();
+	  fputs("\nREV", s7);
+	  break;
+	case KEY_PREV:
+	  for(int i = 0; i < 10; i++) 
+	    current->loco.dec_speed();
+	  fputs("\nSLOW", s7);
+	  break;
+	case KEY_NEXT:
+	  for(int i = 0; i < 10; i++)
+	    current->loco.inc_speed();
+	  fputs("\nFAST", s7);
+	  break;
+	case KEY_EQ:
+	  current->loco.set_speed(0); // STOP
+	  fputs("\nSTOP", s7);
+	  break;
+	}
+      }
+      else { // current == NULL, ie an unused loco address
+	switch(results.value) { // create short address
+	case KEY_100:
+	  current = Entry::add(addr);
+	  if(current!=NULL) fprintf(s7, "\nA %2hhx", addr);
+	  else fputs("\nfull", s7);
+	  break;
+	}
       }
 
+      // these keys work in all states:
       switch(results.value) {
-      case KEY_0:
-	func.toggle_function(0);
-	fputs("\nF0", s7);
-	break;
-      case KEY_1:
-	func.toggle_function(1);
-	fputs("\nF1", s7);
-	break;
-      case KEY_PLAY:
-	loco.flip_dir();
-	fputs("\nREV", s7);
-	break;
-      case KEY_PREV:
-	for(int i = 0; i < 10; i++) 
-	  loco.dec_speed();
-	fputs("\nSLOW", s7);
-	break;
-      case KEY_NEXT:
-	for(int i = 0; i < 10; i++)
-	  loco.inc_speed();
-	fputs("\nFAST", s7);
-	break;
-      case KEY_EQ:
-	loco.set_speed(0); // STOP
-	fputs("\nSTOP", s7);
-	break;
-      case KEY_CH:
-	loco.set_speed(1); // EMERGENCY STOP
+      case KEY_PLUS:
+	  dcc_on();
+	  fputs("\nON", s7);
+	  break;
+	case KEY_MINUS:
+	  dcc_off();
+	  fputs("\nOFF", s7);
+	  break;
+      case KEY_CH: // EMERGENCY STOP
+	// stop all locos now
+	commit_packet(&Speed128::emergency_stop);
+	// also reset the speed in all entries we have got:
+	for(auto& e : Entry::entries)
+	  if (e.getAddr() != 0) {
+	    e.loco.set_speed(Speed128::EMERGENCY_STOP);
+	  }
 	fputs("\nEMRG", s7);
 	break;
-      case KEY_PLUS:
-	dcc_on();
-	fputs("\nON", s7);
-	break;
-      case KEY_MINUS:
-	dcc_off();
-	fputs("\nOFF", s7);
-	break;
-      case KEY_CH_MINUS:
+
+      case KEY_CH_MINUS: // next address
 	addr--;
-	loco.set_short_addr(addr);
-	func.set_short_addr(addr);
-	fprintf(s7, "\nA %2hhx", addr);
+	current = Entry::get(addr);
+	if(current != NULL) fprintf(s7, "\nA %2hhx", current->getAddr());
+	else fprintf(s7, "\nU %2hhx", addr);
 	break;
-      case KEY_CH_PLUS:
+      case KEY_CH_PLUS: // previous address
 	addr++;
-	loco.set_short_addr(addr);
-	func.set_short_addr(addr);
-	fprintf(s7, "\nA %2hhx", addr);
+	current = Entry::get(addr);
+	if(current != NULL) fprintf(s7, "\nA %2hhx", current->getAddr());
+	else fprintf(s7, "\nU %2hhx", addr);
 	break;
       }
-      irrecv.resume(); // Receive the next value
+      irrecv.resume(); // Readt to receive the next IR packet.
     }
+      
+    static uint8_t i = 0;
 
-    commit_packet(&loco);
-    commit_packet(&func);
+    if(Entry::num_entries == 0) {
+      commit_packet(&idle_packet);
+    }
+    else {
+      // find active addr 
+      while( (i < NUM_ENTRIES) && (Entry::entries[i].getAddr() == 0))
+	i++;
+    
+      // last entry?
+      if(i == NUM_ENTRIES)
+	i = 0;
+      else 
+	Entry::entries[i++].commit();
+    }
+    
+      //Entry::entries[0].commit();
+
+    /*
+    dcc_packet* nun = &Entry::entries[0].loco;
+    commit_packet(nun);
+    for(uint8_t i = 0; i < nun->len; i++) {
+      fprintf(stdout, "%2x ", nun->pp.byte[i]);
+    }
+    fputc('\n', stdout);
+    
+    nun = &Entry::entries[0].func;
+    commit_packet(nun);
+    for(uint8_t i = 0; i < nun->len; i++) {
+      fprintf(stdout, "%2x ", nun->pp.byte[i]);
+    }
+    fputc('\n', stdout);
+    */
   }
 
   return 0;
 }
+

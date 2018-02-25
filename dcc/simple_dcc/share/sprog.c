@@ -306,6 +306,6 @@ void sprog() {
     }
     fputs(prompt, stdout); 
   }
-  dcc_off()
+  dcc_off();
   FPUTL("Exiting because input stream has closed.", stdout);
 }
