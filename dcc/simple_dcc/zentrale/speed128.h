@@ -72,9 +72,6 @@ class Speed128: public DCC_Packet {
 };
 
 
-
-
-
 class FuncOne : public DCC_Packet {
  public:
   FuncOne(const uint8_t address);
@@ -87,6 +84,15 @@ class FuncOne : public DCC_Packet {
     if (func == 0) func = 5;
     this->pp.byte[1] ^= 1 << (func-1);
     this->update_xor();
+  }
+};
+
+class BasicAccessory: public DCC_Packet {
+ public:
+  BasicAccessory(const uint16_t address);
+  void toggle() {
+    this->pp.ba.gate ^= 0x01;
+    this->pp.byte[2] ^= 0x01; // update xor check sum
   }
 };
 

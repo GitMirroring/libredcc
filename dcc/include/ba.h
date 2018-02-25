@@ -35,7 +35,7 @@ typedef union  {
     uint8_t prefix: 2; // must be BA_PREFIX
     // second byte
     uint8_t gate: 1; // bit 0 // green or red? is this the right naming convention?
-    uint8_t port: 2; // bits 1-2: port (ineffect an extended address
+    uint8_t port: 2; // bits 1-2: port (in effect an extended address)
     uint8_t on: 1; // bit 3: whether to switch gate on or off.
     uint8_t addrnot_h: 3; // bits 4,5,6 are the complements of bits 6,7,8 of the 9 bit addr
     uint8_t one: 1; // must be 1.

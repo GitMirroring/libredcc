@@ -18,11 +18,11 @@
  */
 
 /**
- @todo TEST emergence stop goes to all locos and resets their speed.
  @todo analog drive for A0?
- @todo TEST send idle command when there is no command at all to send.
  @todo on power on sometimes the display stays dark
  @todo reset display to address display after about 1 sec.
+ @todo there must not be analogue voltage on the track during boot and reset
+ @todo test functions 2,3,4, and unify code.
  */
 
 #include <stdio.h>
@@ -94,8 +94,12 @@ public:
 
 uint8_t Entry::num_entries = 0;
 Entry Entry::entries[NUM_ENTRIES] =  { [0] = Entry(ADDR) };
-
 //Entry Entry::entries[NUM_ENTRIES];
+
+BasicAccessory ba[] = { [0] = BasicAccessory(7),
+			[1] = BasicAccessory(8),
+			[2] = BasicAccessory(9)
+};
 
 
 static IRrecv irrecv;
@@ -137,6 +141,18 @@ int main(void) {
 	  current->func.toggle_function(1);
 	  fputs("\nF1", s7);
 	  break;
+	case KEY_2:
+	  current->func.toggle_function(2);
+	  fputs("\nF2", s7);
+	  break;
+	case KEY_3:
+	  current->func.toggle_function(3);
+	  fputs("\nF3", s7);
+	  break;
+	case KEY_4:
+	  current->func.toggle_function(4);
+	  fputs("\nF4", s7);
+	  break;
 	case KEY_PLAY:
 	  current->loco.flip_dir();
 	  fputs("\nREV", s7);
@@ -170,13 +186,13 @@ int main(void) {
       // these keys work in all states:
       switch(results.value) {
       case KEY_PLUS:
-	  dcc_on();
-	  fputs("\nON", s7);
-	  break;
-	case KEY_MINUS:
-	  dcc_off();
-	  fputs("\nOFF", s7);
-	  break;
+	dcc_on();
+	fputs("\nON", s7);
+	break;
+      case KEY_MINUS:
+	dcc_off();
+	fputs("\nOFF", s7);
+	break;
       case KEY_CH: // EMERGENCY STOP
 	// stop all locos now
 	commit_packet(&Speed128::emergency_stop);
@@ -200,8 +216,18 @@ int main(void) {
 	if(current != NULL) fprintf(s7, "\nA %2hhx", current->getAddr());
 	else fprintf(s7, "\nU %2hhx", addr);
 	break;
+      case KEY_7:
+      case KEY_8:
+      case KEY_9:
+	const uint8_t n = get_key_numval(results.value);
+	ba[n-7].toggle();
+	fprintf(s7, "\nW %hhx", n-7);
+	commit_packet(&ba[n-7]);
+	commit_packet(&idle_packet);
+	commit_packet(&ba[n-7]);
+	break;
       }
-      irrecv.resume(); // Readt to receive the next IR packet.
+      irrecv.resume(); // Ready to receive the next IR packet.
     }
       
     static uint8_t i = 0;
@@ -221,22 +247,22 @@ int main(void) {
 	Entry::entries[i++].commit();
     }
     
-      //Entry::entries[0].commit();
+    //Entry::entries[0].commit();
 
     /*
-    dcc_packet* nun = &Entry::entries[0].loco;
-    commit_packet(nun);
-    for(uint8_t i = 0; i < nun->len; i++) {
+      dcc_packet* nun = &Entry::entries[0].loco;
+      commit_packet(nun);
+      for(uint8_t i = 0; i < nun->len; i++) {
       fprintf(stdout, "%2x ", nun->pp.byte[i]);
-    }
-    fputc('\n', stdout);
-    
-    nun = &Entry::entries[0].func;
-    commit_packet(nun);
-    for(uint8_t i = 0; i < nun->len; i++) {
+      }
+      fputc('\n', stdout);
+      
+      nun = &Entry::entries[0].func;
+      commit_packet(nun);
+      for(uint8_t i = 0; i < nun->len; i++) {
       fprintf(stdout, "%2x ", nun->pp.byte[i]);
-    }
-    fputc('\n', stdout);
+      }
+      fputc('\n', stdout);
     */
   }
 
