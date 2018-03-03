@@ -35,6 +35,7 @@
 #include "../ir/remote_keys.h"
 #include "../ir/ir_setup.h"
 
+// relevant DCC packets
 #include "speed128.h"
 
 // display
@@ -96,7 +97,9 @@ Entry Entry::entries[NUM_ENTRIES] =  { [0] = Entry(ADDR) };
 
 BasicAccessory ba[] = { [0] = BasicAccessory(7),
 			[1] = BasicAccessory(8),
-			[2] = BasicAccessory(9)
+			[2] = BasicAccessory(9),
+			[3] = BasicAccessory(10),
+			[4] = BasicAccessory(11)
 };
 
 
@@ -221,7 +224,7 @@ int main(void) {
       case KEY_9:
 	const uint8_t n = get_key_numval(results.value) - 5;
 	ba[n].toggle();
-	fprintf(s7, "\nW %hhx", n);
+	fprintf(s7, "\nT %2hhx", n);
 	commit_packet(&ba[n]);
 	commit_packet(&idle_packet);
 	commit_packet(&ba[n]);
