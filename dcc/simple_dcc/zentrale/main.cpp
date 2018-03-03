@@ -40,8 +40,6 @@
 // display
 #include "display/s7.h"
 
-
-
 // short loco address to use.
 #define ADDR 3
 
@@ -216,15 +214,17 @@ int main(void) {
 	if(current != NULL) fprintf(s7, "\nA %2hhx", current->getAddr());
 	else fprintf(s7, "\nU %2hhx", addr);
 	break;
+      case KEY_5:
+      case KEY_6:
       case KEY_7:
       case KEY_8:
       case KEY_9:
-	const uint8_t n = get_key_numval(results.value);
-	ba[n-7].toggle();
-	fprintf(s7, "\nW %hhx", n-7);
-	commit_packet(&ba[n-7]);
+	const uint8_t n = get_key_numval(results.value) - 5;
+	ba[n].toggle();
+	fprintf(s7, "\nW %hhx", n);
+	commit_packet(&ba[n]);
 	commit_packet(&idle_packet);
-	commit_packet(&ba[n-7]);
+	commit_packet(&ba[n]);
 	break;
       }
       irrecv.resume(); // Ready to receive the next IR packet.
@@ -246,24 +246,6 @@ int main(void) {
       else 
 	Entry::entries[i++].commit();
     }
-    
-    //Entry::entries[0].commit();
-
-    /*
-      dcc_packet* nun = &Entry::entries[0].loco;
-      commit_packet(nun);
-      for(uint8_t i = 0; i < nun->len; i++) {
-      fprintf(stdout, "%2x ", nun->pp.byte[i]);
-      }
-      fputc('\n', stdout);
-      
-      nun = &Entry::entries[0].func;
-      commit_packet(nun);
-      for(uint8_t i = 0; i < nun->len; i++) {
-      fprintf(stdout, "%2x ", nun->pp.byte[i]);
-      }
-      fputc('\n', stdout);
-    */
   }
 
   return 0;
