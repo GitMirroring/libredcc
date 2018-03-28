@@ -103,11 +103,11 @@ BasicAccessory ba[] = { [0] = BasicAccessory(7),
 };
 
 
-static IRrecv irrecv;
-static decode_results results;
-static uint8_t addr = ADDR;
-
 int main(void) {
+
+  IRrecv irrecv;
+  decode_results results;
+  uint8_t addr = ADDR;
 
   irrecv.enableIRIn();
   sei();
