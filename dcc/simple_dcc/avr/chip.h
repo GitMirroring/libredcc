@@ -26,7 +26,7 @@
 #define DCC_PORT B
 
 //! timer for dcc timings
-#define DCC_TIMER 0
+#define DCC_TIMER 2
 
 #ifdef PLAIN
 // pin DCC PB3 is selected implicitly -- same as ENABLE_PINS
@@ -39,6 +39,7 @@
     #define DCC_PINS 0
     #define DCC_NOT_PINS 0
     #define FAULT_NOT_PINS _BV(PD2)
+    #define FAULT_PINS 0
     #define FAULT_PORT D
 
   #elif __AVR_ATmega32U4__
