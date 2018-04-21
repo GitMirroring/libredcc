@@ -9,8 +9,10 @@
 
 static inline const char* get_keyname(decode_results& results) {
       switch(results.value) {
+#ifdef KEY_REPEAT
       case KEY_REPEAT :
 	return "Repeat";
+#endif
       case KEY_1:  
 	return "1";
       case KEY_2:  
@@ -60,8 +62,10 @@ static inline const char* get_keyname(decode_results& results) {
 
 static inline uint8_t get_key_numval(const unsigned long code) {
       switch(code) {
+#ifdef KEY_REPORT
       case KEY_REPEAT :
 	return 128;
+#endif
       case KEY_1:  
 	return 1;
       case KEY_2:  

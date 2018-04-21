@@ -102,7 +102,11 @@ BasicAccessory ba[] = { [0] = BasicAccessory(7),
 			[4] = BasicAccessory(11)
 };
 
+#undef IRTEST 
+#define NORMAL
 
+#ifdef NORMAL
+  
 int main(void) {
 
   IRrecv irrecv;
@@ -250,6 +254,37 @@ int main(void) {
 	Entry::entries[i++].commit();
     }
   }
-
   return 0;
 }
+#elif IRTEST
+
+int main(void) {
+
+  IRrecv irrecv;
+  decode_results results;
+
+  irrecv.enableIRIn();
+  sei();
+
+  fprintf(stdout, "IR Test Running\n");
+
+  while(1) {
+    
+    if (irrecv.decode(&results)) {
+
+      const char* const s = NULL; // =  get_keyname(results);
+      if(s) {
+	fputs("Key: ", stdout);
+	fputs(s, stdout);
+	fputs("\r\n", stdout);
+	const uint8_t n = get_key_numval(results.value);
+	if (n != 128) fprintf(stdout, "\n%d", n);
+      } else {
+	fprintf(stdout, "Code: %lx\r\n", results.value);
+      }
+      irrecv.resume(); // Ready to receive the next IR packet.
+    }
+  }  
+  return 0;
+}
+#endif

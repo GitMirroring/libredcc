@@ -1,6 +1,13 @@
 #ifndef REMOTE_KEYS_H
 #define REMOTE_KEYS_H
 
+
+#define NEC_CAR 
+//#define HASH_CAR 
+
+// code definitions for Car remote controle 
+#ifdef NEC_CAR
+
 #define KEY_REPEAT 0xFFFFFFFF
 
 #define KEY_1 0xFF30CF
@@ -29,8 +36,33 @@
 #define KEY_PLUS 0xffa857
 #define KEY_EQ 0xff906f
 
+#elif defined HASH_CAR
 
+#define KEY_1 0x9716be3f
+#define KEY_2 0x3d9ae3f7
+#define KEY_3 0x6182021b
+#define KEY_4 0x8c22657b
+#define KEY_5 0x488f3cbb
+#define KEY_6 0x449e79f
+#define KEY_7 0x32c6fdf7
+#define KEY_8 0x1bc0157b
+#define KEY_9 0x3ec3fc1b
 
+#define KEY_0 0xc101e57b
+#define KEY_100 0x97483bfb
+#define KEY_200 0xf0c41643
 
+#define KEY_CH_MINUS 0xe318261b
+#define KEY_CH 0x511dbb
+#define KEY_CH_PLUS 0xee886d7f
 
+#define KEY_PREV 0x52a3d41f
+#define KEY_NEXT 0xd7e84b1b
+#define KEY_PLAY 0x20fe4dbb
+
+#define KEY_MINUS 0xf076c13b
+#define KEY_PLUS 0xa3c8eddb
+#define KEY_EQ 0xe5cfbd7f
+
+#endif
 #endif

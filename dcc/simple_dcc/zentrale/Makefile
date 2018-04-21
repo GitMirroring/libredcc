@@ -15,8 +15,22 @@ PROGRAMMER ?= arduino
 PRG = main
 OBJ = $(PRG).o ../avr/dcc_encoder_hw.o ../share/dcc_encoder_core.o speed128.o
 
-OBJ+= irremote/irRecv.o irremote/IRremote.o irremote/ir_NEC.o
+OBJ+= irremote/irRecv.o irremote/IRremote.o irremote/ir_NEC.o 
 OBJ+= display/TM1637Display.o display/s7.o
+
+# only for testing / debugging:
+OBJ+= irremote/ir_Sony.o
+OBJ+= irremote/ir_Sanyo.o
+OBJ+= irremote/ir_Mitsubishi.o
+OBJ+= irremote/ir_RC5_RC6.o
+OBJ+= irremote/ir_Panasonic.o
+OBJ+= irremote/ir_LG.o
+OBJ+= irremote/ir_JVC.o
+OBJ+= irremote/ir_Samsung.o
+OBJ+= irremote/ir_Whynter.o
+OBJ+= irremote/ir_Aiwa.o
+OBJ+= irremote/ir_Denon.o
+
 
 LIBS = -ldcc -luart -lacm
 
