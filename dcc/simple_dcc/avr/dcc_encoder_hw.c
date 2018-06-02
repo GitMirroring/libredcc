@@ -103,9 +103,16 @@ static inline uint8_t busy_with_last_packet() {
 //! indicates how many fauls have happened since the last reset
 static volatile bit_t fault_count = 0;
 
-bit_t is_fault() {
+#ifdef FAULT
+inline bit_t is_fault() {
   return ( ! (PINx(FAULT_PORT) & FAULT_NOT_PINS)) || ( PINx(FAULT_PORT) & FAULT_PINS) ;
 }
+#else
+inline bit_t is_fault() {
+  return false;
+}
+#endif
+   
 
 uint8_t get_fault_count() {
   return fault_count;
