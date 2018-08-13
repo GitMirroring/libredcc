@@ -13,7 +13,6 @@
 int main(void)  __attribute__ ((weak));
 int main(void) {
 
-
   sei();
 
   while(1) {

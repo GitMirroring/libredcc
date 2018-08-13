@@ -113,8 +113,4 @@ static inline uint8_t get_key_numval(const unsigned long code) {
       }
 }
 
-
-
-
-
 #endif

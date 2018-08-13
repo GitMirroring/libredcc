@@ -19,17 +19,17 @@ OBJ+= irremote/irRecv.o irremote/IRremote.o irremote/ir_NEC.o
 OBJ+= display/TM1637Display.o display/s7.o
 
 # only for testing / debugging:
-OBJ+= irremote/ir_Sony.o
-OBJ+= irremote/ir_Sanyo.o
-OBJ+= irremote/ir_Mitsubishi.o
-OBJ+= irremote/ir_RC5_RC6.o
-OBJ+= irremote/ir_Panasonic.o
-OBJ+= irremote/ir_LG.o
-OBJ+= irremote/ir_JVC.o
-OBJ+= irremote/ir_Samsung.o
-OBJ+= irremote/ir_Whynter.o
-OBJ+= irremote/ir_Aiwa.o
-OBJ+= irremote/ir_Denon.o
+# OBJ+= irremote/ir_Sony.o
+# OBJ+= irremote/ir_Sanyo.o
+# OBJ+= irremote/ir_Mitsubishi.o
+# OBJ+= irremote/ir_RC5_RC6.o
+# OBJ+= irremote/ir_Panasonic.o
+# OBJ+= irremote/ir_LG.o
+# OBJ+= irremote/ir_JVC.o
+# OBJ+= irremote/ir_Samsung.o
+# OBJ+= irremote/ir_Whynter.o
+# OBJ+= irremote/ir_Aiwa.o
+# OBJ+= irremote/ir_Denon.o
 
 
 LIBS = -ldcc -luart -lacm
@@ -42,7 +42,7 @@ else
 FEATURES = -u uart_init -u stdio_init #-u lok
 endif
 
-DEFS = -D F_CPU=$(F_CPU) -U DEBUG -D PLAIN=1 -D FAULT=1 # -D MOTOR_SHIELD # #-D L620x=1 #-D PLAIN=1 # -D XDUINO_SHIELD=1 #
+DEFS = -D F_CPU=$(F_CPU) -U DEBUG -D PLAIN=1 #-D FAULT=1 # -D MOTOR_SHIELD # #-D L620x=1 #-D PLAIN=1 # -D XDUINO_SHIELD=1 #
 INCLUDE_DIRS = -I ../../include -I ../../../include -I ../
 LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/acm/
 

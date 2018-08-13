@@ -67,6 +67,7 @@ public:
   }
   
 #define NUM_ENTRIES 3
+
   static Entry entries[NUM_ENTRIES];
   static Entry* get(const uint8_t addr) {
     if(addr != 0) {
@@ -104,6 +105,7 @@ BasicAccessory ba[] = { [0] = BasicAccessory(7),
 
 #undef IRTEST 
 #define NORMAL
+//#define STEST
 
 #ifdef NORMAL
   
@@ -118,6 +120,7 @@ int main(void) {
   dcc_on();
 
   Entry* current = Entry::get(addr);
+
   fprintf(s7, "A %2hhx", addr);
 
   //while(is_dcc_on()) {
@@ -256,7 +259,7 @@ int main(void) {
   }
   return 0;
 }
-#elif IRTEST
+#elif defined IRTEST
 
 int main(void) {
 
@@ -287,4 +290,18 @@ int main(void) {
   }  
   return 0;
 }
+#elif defined STEST
+#warning "S7 TEST"
+
+int main(void) {
+
+  while(1) {
+    fprintf(s7, "\nABCD");
+  }
+  return -1;
+
+}
+
+#else
+#error You did not define what to do.
 #endif
