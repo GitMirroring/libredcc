@@ -13,7 +13,7 @@ PROGRAMMER ?= arduino
 
 
 PRG = main
-OBJ = $(PRG).o ../avr/dcc_encoder_hw.o ../share/dcc_encoder_core.o speed128.o
+OBJ = $(PRG).o ../avr/dcc_encoder_hw.o ../share/dcc_encoder_core.o speed128.o pendel.o
 
 OBJ+= irremote/irRecv.o irremote/IRremote.o irremote/ir_NEC.o 
 OBJ+= display/TM1637Display.o display/s7.o

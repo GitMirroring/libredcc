@@ -3,6 +3,8 @@
 
 #include <dcc.h>
 
+typedef enum {FORWARDS, BACKWARDS} Direction;
+
 /** C++ wrapper for plain C dcc_packet */
 struct DCC_Packet: public dcc_packet {
 
@@ -56,7 +58,13 @@ class Speed128: public DCC_Packet {
     else speed = 0;
     this->pp.byte[2] |= speed;
     this->update_xor();
-}
+  }
+
+  void stop() {
+    this->set_speed(0);
+  }
+    
+  
 
   /** flip direction bit of a 128 speed step dcc packet with short address. 
       @param cmd 128 Speed Step Control packet to work on
@@ -65,6 +73,15 @@ class Speed128: public DCC_Packet {
     this->pp.byte[2] ^= 0x80;
     this->update_xor();
   }
+
+  void set_dir(const Direction dir) {
+    if(dir == FORWARDS) 
+      this->pp.byte[2] |= 0x80;
+    else if(dir == BACKWARDS)
+      this->pp.byte[2] &= 0x7F;
+    this->update_xor();
+  }
+
 
   //! Speed128 packet that stops all locos immediately.
   const static Speed128 emergency_stop;

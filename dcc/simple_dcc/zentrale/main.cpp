@@ -41,56 +41,15 @@
 // display
 #include "display/s7.h"
 
+// for entries into the DCC queue
+#include "entry.h"
+
+// for pendel mode
+#include "pendel.h"
+
 // short loco address to use.
 #define ADDR 3
 
-struct Entry {
-
-private:
-  uint8_t addr;
-public:
-  static uint8_t num_entries; // = 0;
-  Speed128 loco;
-  FuncOne func;
-  Entry(const uint8_t _addr) : addr(_addr), loco(_addr), func(_addr) {};
-  Entry(): Entry(0) {
-    num_entries++;
-  };
-  void commit() {
-    if(this->addr != 0) {
-      commit_packet(&(this->loco));
-      commit_packet(&(this->func));
-    }
-  }
-  uint8_t getAddr() {
-    return this->addr;
-  }
-  
-#define NUM_ENTRIES 3
-
-  static Entry entries[NUM_ENTRIES];
-  static Entry* get(const uint8_t addr) {
-    if(addr != 0) {
-      for(auto &e : entries) 
-	if(e.addr == addr) return &e;
-    }
-    return NULL;
-  }
-
-  static Entry* add(const uint8_t addr) {
-    if(addr == 0) return NULL;
-
-    for(auto &e: entries)
-      if(e.addr == 0) {
-	e.loco.set_short_addr(addr);
-	e.func.set_short_addr(addr);
-	e.addr = addr;
-	num_entries++;
-	return &e;
-      }
-    return NULL;
-  }  
-};
 
 uint8_t Entry::num_entries = 0;
 Entry Entry::entries[NUM_ENTRIES] =  { [0] = Entry(ADDR) };
@@ -103,12 +62,6 @@ BasicAccessory ba[] = { [0] = BasicAccessory(7),
 			[4] = BasicAccessory(11)
 };
 
-#undef IRTEST 
-#define NORMAL
-//#define STEST
-
-#ifdef NORMAL
-  
 int main(void) {
 
   IRrecv irrecv;
@@ -120,10 +73,10 @@ int main(void) {
   dcc_on();
 
   Entry* current = Entry::get(addr);
+  Entry* pendel_loco = NULL;
 
   fprintf(s7, "A %2hhx", addr);
 
-  //while(is_dcc_on()) {
   while(1) {
     
     if (irrecv.decode(&results)) {
@@ -178,6 +131,18 @@ int main(void) {
 	case KEY_EQ:
 	  current->loco.set_speed(0); // STOP
 	  fputs("\nSTOP", s7);
+	  break;
+	case KEY_200:
+	  if(pendel_loco == NULL) {
+	    fprintf(s7, "\nP %2hhx", current->getAddr());
+	    pendel_loco = current;
+	    pendel_init(pendel_loco);
+	  }
+	  else {
+	    fprintf(s7, "\nS %2hhx", pendel_loco->getAddr());
+	    pendel_loco->loco.stop();
+	    pendel_loco = NULL;
+	  }
 	  break;
 	}
       }
@@ -239,18 +204,25 @@ int main(void) {
       }
       irrecv.resume(); // Ready to receive the next IR packet.
     }
-      
-    static uint8_t i = 0;
 
+
+    if(pendel_loco != NULL) {
+      pendel(pendel_loco); 
+    }
+
+
+    // repeat loco commands in queue regularly
     if(Entry::num_entries == 0) {
       commit_packet(&idle_packet);
     }
     else {
+      static uint8_t i = 0;
+
       // find active addr 
       while( (i < NUM_ENTRIES) && (Entry::entries[i].getAddr() == 0))
 	i++;
     
-      // last entry?
+      // beyond last entry?
       if(i == NUM_ENTRIES)
 	i = 0;
       else 
@@ -259,49 +231,3 @@ int main(void) {
   }
   return 0;
 }
-#elif defined IRTEST
-
-int main(void) {
-
-  IRrecv irrecv;
-  decode_results results;
-
-  irrecv.enableIRIn();
-  sei();
-
-  fprintf(stdout, "IR Test Running\n");
-
-  while(1) {
-    
-    if (irrecv.decode(&results)) {
-
-      const char* const s = NULL; // =  get_keyname(results);
-      if(s) {
-	fputs("Key: ", stdout);
-	fputs(s, stdout);
-	fputs("\r\n", stdout);
-	const uint8_t n = get_key_numval(results.value);
-	if (n != 128) fprintf(stdout, "\n%d", n);
-      } else {
-	fprintf(stdout, "Code: %lx\r\n", results.value);
-      }
-      irrecv.resume(); // Ready to receive the next IR packet.
-    }
-  }  
-  return 0;
-}
-#elif defined STEST
-#warning "S7 TEST"
-
-int main(void) {
-
-  while(1) {
-    fprintf(s7, "\nABCD");
-  }
-  return -1;
-
-}
-
-#else
-#error You did not define what to do.
-#endif
