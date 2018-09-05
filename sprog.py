@@ -11,10 +11,13 @@ import serial
 import logging as log
 log.basicConfig(level=log.DEBUG)
 
-class SprogPoints(Points) :
-
-
 class Sprog(CommandStation, AccessoryManager) :
+
+    class Points(Points) :
+
+        def __in
+
+    
 
     def __init__(self, device_name) :
         CommandStation.__init__(self)
