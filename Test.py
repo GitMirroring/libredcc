@@ -1,4 +1,4 @@
-import Sensor
+from Sensor import Sensor
 
 class One :
 
@@ -28,5 +28,5 @@ s.register(o1.message)
 s.register(o2.message)
 s.register(t1.whatever)
 
-s.update("Hello")
+s.update("Nix")
         
