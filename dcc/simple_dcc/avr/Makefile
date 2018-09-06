@@ -26,7 +26,7 @@ else
 FEATURES = -u uart_init -u stdio_init #-u lok
 endif
 
-DEFS = -D F_CPU=$(F_CPU) -D DEBUG=5 -D PLAIN=1 -D FAULT=1 # -D MOTOR_SHIELD # #-D L620x=1 #-D PLAIN=1 # -D XDUINO_SHIELD=1 #
+DEFS = -D F_CPU=$(F_CPU) -D DEBUG=5 -D PLAIN=1 #-D FAULT=1 # -D MOTOR_SHIELD # #-D L620x=1 #-D PLAIN=1 # -D XDUINO_SHIELD=1 #
 INCLUDE_DIRS = -I ../../include -I ../../../include -I ../
 LIB_DIRS = -L ../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/$(ARCH)/$(MCU_TARGET) -L ../../../lib/acm/
 

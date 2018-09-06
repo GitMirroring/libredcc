@@ -68,7 +68,7 @@
 #undef TEST 
 
 
-char line[INPUT_LINE_LEN + 1]; // store maximally 64 chars plus the terminating null char.
+char line[INPUT_LINE_LEN + 1]; // store maximally 64 chars including final \plus the terminating null char.
 
 static inline void make_dcc_packet(uint8_t argc, char* argv[]) {
 
@@ -171,7 +171,7 @@ void sprog_init() {
 */
 #define PROG_PROMPT EOLSTR "P> " 
 // #define RUN_PROMPT EOLSTR "R> "
-#define FAULT_PROMPT EOLSTR "Fault! P>" // EOLSTR "F> "
+#define FAULT_PROMPT EOLSTR "F>" // EOLSTR "F> "
 
 static char* prompt = PROG_PROMPT;
   
@@ -180,7 +180,7 @@ void sprog() {
   fputs(prompt, stdout); 
 
   
-  while(NULL != r_fgets(line, INPUT_LINE_LEN + 1, stdin) /* may block if no input */) {
+  while(NULL != r_fgets(line, INPUT_LINE_LEN, stdin) /* may block if no input */) {
 
     if (is_fault() )
       prompt = FAULT_PROMPT;
@@ -262,7 +262,7 @@ void sprog() {
 					     // expected according to
 					     // the sprog manual?  
 	break;
-      case 'C': 
+      case 'C':  // we implmement only direct programming
       case 'V':
 	if(is_dcc_on()) program_cv(argc, argv);
 	FPUTL(OK, stdout); // is this answer expected according to the sprog manual?
@@ -280,17 +280,16 @@ void sprog() {
 	      "SPROG Ver 10\n", stdout);
 	break;
       case 'S':
-	fputs("DCC signal generation is ", stdout);
+	fputs("DCC signal ", stdout);
 	FPUTL(is_dcc_on() ? "on.": "off.", stdout);
-	fputs("Faults: ", stdout);
+	fputs(EOLSTR "Faults: ", stdout);
 	char s[4]; // space to store 3 decimal digits + \0.
 	fputs(
 	      utoa(
-		   get_fault_count(), NULL, 10
+		   get_fault_count(), s, 10
 		   ),
 	      stdout);
-	FPUTL(is_fault() ? EOLSTR "Booster Overload!" : EOLSTR, stdout);
-	FPUTL(OK,stdout); 
+	FPUTL(is_fault() ? EOLSTR "Booster Overload!" EOLSTR FAIL : EOLSTR OK, stdout);
 	break;
       case 'R':
 	reset_fault_count();
@@ -307,4 +306,6 @@ void sprog() {
     }
     fputs(prompt, stdout); 
   }
+  dcc_off();
+  FPUTL("Exiting because input stream has closed.", stdout);
 }

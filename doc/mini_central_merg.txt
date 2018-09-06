@@ -1,0 +1,76 @@
+% A Micro DCC central
+% André Grüning, M3101
+% \today
+
+# Abstract
+
+We describe here how to build a small low-cost DCC central. This is central is ideal for those who just want to give DCC a try without investing bigger sums into commercial DCC centrals, or also those (like me) who perhaps want to give the kids a more direct experience of operarting a DCC lay-out. The central consists of the following off-the-shelf hardware components:
+1. An Arduino board as it core.
+2. A 4-digit LED display for feedback to the operator.
+3. A small IR remote and receiver for operator input
+4. A low-cost motor drives (H-Bridge) as a mini-booster.
+
+# Introduction
+
+My general philosophy is that I want to run my DCC controlled G-scale
+model railway with 
+1, open source software
+2. price-worthy hardware components.
+So usually I use JMRI as a software central, a SPROG-compatible DCC
+signal generator (which I coded up on an Arduino board, more on which
+perhaps in another later MERG artile) and the MERG Booster. However
+for my kids (5m and 6f) using JMRI themselves direct seems to be a bit
+to indirect and complicated. So I wanted to give them a more direct
+experience. And this is how the idea to this project arose.
+
+# H Bridge as a Mini Booster
+
+Typically one has a microcontroller or similar low-power device that
+generates the digital DCC signal -- let's defer talking about where the DCC signal
+comes from and how it is generated to a later section. This low-power
+device typically has a maximal current of, say, 10-20mA -- this is
+typically enough to connect and programme a single DCC controler that
+is unconnected to any electrical consumer (such as motors or lamps),
+but not to run a loco, which depending on your scale, motor type etc
+typically sinks between 300mA and 4A when running. All this means that
+any DCC digital signal from a microcontroller has to be amplified or
+-- to use DCC parlance -- _boosted_: A _booster_ is required.
+
+There are many commerical booster around (but I find them a bit
+pricy). MERG, too, has an excellent booster in its range of kits, and
+I can only recommend you get and build MERG's DCC booster if you are
+planning to use DCC for real. However for somebody who just wants to
+trial DCC, or to build a small layout not requiring the 5A (or
+10A) the MERG booster delivers, something smaller, cheaper and easier to build
+might be handy, especially as the MERG booster is one of the larger
+MERG kits to solder.
+
+When you look at the schematics of any booster, at the core of it
+there is typically a circuit of 4 transistors that is capable of
+switching the voltage on the track at full load, see
+\prettyref{fig:booster}: the polarity of the track voltage is changed
+in the rythm of the digital DCC -- which is DCC's way of sending
+information to any loco or asscesiroy decoder connected to the track
+voltage while at the same time providing power for drving the loco's
+(or aseceesory's) motors (or selonond, lamps or whatever electric
+loads).
+
+How does this circute work? A,B,C,D are the digital (low-power) inputs
+and $T_left$ and $T_right$ are the (high-power) outputs to the rails.
+If $A$ and $D$ are high (and B,C low) then we have GND at the left rail and $Vcc$
+at the right rail. If $A,D$ are low and $B,C$ high, it is the other way
+round: left rail Vcc and right rail GND. There are 
+
+
+
+
+
+
+
+
+
+
+
+
+
+

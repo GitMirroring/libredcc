@@ -42,6 +42,8 @@
 #define ONE_TICKS ((HALF_PERIOD_1 * F_CPU_MHZ) / PRESCALER)
 #define ZERO_TICKS (2*ONE_TICKS)
 
+void hook(const uint8_t, const uint8_t);
+
 /**
    ISR that generates the DCC signal. It queries next_bit to see
    whether it needs to encode a 0 or 1 bit next. 
@@ -56,13 +58,17 @@ ISR(TIMERx_COMPA_vect(DCC_TIMER)) {
 
   toggle_dcc();
   toggle++;
-  
+
   // load new period only every second time:
   if((toggle & 0x1) == 0) {
     OCRxA(DCC_TIMER) = next_bit() ? ONE_TICKS : ZERO_TICKS;
   }
+  else {
+  // const uint8_t  irdata = (PINB & _BV(PB0)) ? 1 : 0; // SPACE : MARK
+  //  hook( (OCRxA(DCC_TIMER) == ONE_TICKS) ? 1 : 2, irdata);
+  }
 }
-
+  
 inline static void dcc_signal_off() {
 
   disable_dcc_signal();
@@ -97,9 +103,16 @@ static inline uint8_t busy_with_last_packet() {
 //! indicates how many fauls have happened since the last reset
 static volatile bit_t fault_count = 0;
 
-bit_t is_fault() {
+#ifdef FAULT
+inline bit_t is_fault() {
   return ( ! (PINx(FAULT_PORT) & FAULT_NOT_PINS)) || ( PINx(FAULT_PORT) & FAULT_PINS) ;
 }
+#else
+inline bit_t is_fault() {
+  return false;
+}
+#endif
+   
 
 uint8_t get_fault_count() {
   return fault_count;
