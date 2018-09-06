@@ -51,38 +51,43 @@ class Points(Resource) :
         THROWN = 1
         UNKNOWN = 2
 
-    def __init__(self, name, address) :
+    def __init__(self, name, cs, address) :
         Resource.__init__(self)
 
         self.name = name
-
         self.address = address
+        self.cs = cs
         self.state = Points.State.UNKNOWN
 
     def __str__(self) :
         return "Points " + str(self.name) + ": " + str(self.address) + ", " + str(self.state) + "| " + Resource.__str__(self)
 
     def set(self, v) :
-        # do low level stuff here and then do the below:
+        """to be overriden for the lowlevel stuff
+        """
         self.state = v
         return v
 
 class Signal :
 
     class Aspect(Enum) :
+        UNKNOWN = -1
         STOP = 0
-        UNKNOWN = 1
-        # for DB signals:
-        HP0 = STOP
-                         
-                         
+        PROCEED = 1
 
-    def __init__(self, name, address) :
+        # for DB signals:
+        HP0 = STOP 
+        HP1 = PROCEED
+
+    def __init__(self, name, cs, address) :
 
         # convenience
         self.name = name
 
+
+        
         # static data
+        self.cs = cs
         self.address = address
 
         # dynamic data
@@ -113,7 +118,7 @@ class Signal :
             return True
         else :
             logging.debug("Setting {} to {}".format(self, aspect)
-            # do low level stuff here and then:
+            cs.ba(address, 1 if aspect == Signal.Aspect.PROCEED else 0)
             self.aspect = aspect
 
     def stop(self) :

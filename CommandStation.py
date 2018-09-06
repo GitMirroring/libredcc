@@ -1,13 +1,6 @@
 #!/usr/bin/python
 # -*- coding: latin-1 -*-
 
-from AccessoryManager import AccessorManager
-
-from enum import Enum
-#from queue import Queue
-
-import serial
-
 import logging as log
 log.basicConfig(level=log.DEBUG)
 
@@ -29,6 +22,9 @@ class CommandStation() :
         TODO: not sure whether it is good to have this in this interface
         """
         log.debug("Sending DCC packet <{}>.".format(packet))
+
+    def ba(adddress, state) :
+        pass
 
                       
     def run() :
