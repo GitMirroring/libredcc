@@ -22,7 +22,6 @@
  *
 """
 
-
 import logging as log
 log.basicConfig(level=log.DEBUG)
 
@@ -55,4 +54,4 @@ class CommandStation() :
             for loco in loco_queue :
                 for packet in loco.values() :
                     self.send(packet)
-
+                    

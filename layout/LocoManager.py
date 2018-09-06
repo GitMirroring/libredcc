@@ -40,7 +40,6 @@ class Loco(object) :
 
     dir = property(lambda x: lm.get_dir(self),
                    lambda x, d : lm.set_dir(self,d),
-                   "Direction of the loco.")
 
 
 
@@ -67,6 +66,7 @@ class LocoManager :
         return locos[key]
 
 class DCCLocoManager(LocoManager) :
+
 
     def __init__(self, cs) :
         LocoManager.__init__(self)
