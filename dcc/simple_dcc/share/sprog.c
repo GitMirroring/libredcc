@@ -171,7 +171,7 @@ void sprog_init() {
 */
 #define PROG_PROMPT EOLSTR "P> " 
 // #define RUN_PROMPT EOLSTR "R> "
-#define FAULT_PROMPT EOLSTR "Fault! P>" // EOLSTR "F> "
+#define FAULT_PROMPT EOLSTR "F>" // EOLSTR "F> "
 
 static char* prompt = PROG_PROMPT;
   
