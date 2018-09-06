@@ -1,11 +1,9 @@
-import common
+import Common as common
 
 import logging as log
 log.basicConfig(level=log.DEBUG)
 
-
-
-class Packet :
+class Packet(object) :
 
     def __init__(self, packet) :
         self.packet = packet
@@ -29,16 +27,26 @@ RESET = Packet([0x00, 0x00, 0x00])
 class BA_Packet(Packet) :
     def __init__(self, address, state = 0) :
         """
-        @param address 12bits of DCC address
+        @param address 11bits of DCC address
         """
-        addr_l = address & 0x7
-        addr_m = (address >> 3) & 0x3F
-        addr_h_not = (~(address >> 9)) & 0x7
+        port = address & 0x3 
+        addr_l = (address >> 2) & 0x3F  # 6 bits
+        addr_h_not = (~(address >> 8)) & 0x7 # 3 more bits
 
-        on = 0x80 if state == 0 else 0x88
+        Packet.__init__(self, [ (0x80 | addr_l ), (0x88 | port << 1 | (addr_h_not << 4)) , 0])
+        self.set_gate(state)
 
-        Packet.__init__(self, [addr_m | 0x80, addr_l | on | (addr_h_not << 4) , 0])
-        self.update_checksum()
+    def get_gate(self) :
+        return self.packet[1] & 0x1
+    def set_gate(self, g) :
+        self.packet[1] &= ~ (0x1)
+        self.packet[1] |= 1 if g else 0
+        self.upate_checksum()
+    state = property(get_gate, set_gate)
+    
+        
+
+    
 
 class MF14_Packet(Packet) :
 
@@ -51,14 +59,12 @@ class MF14_Packet(Packet) :
         log.debug("constr")
         Packet.__init__(self, [address & 0x7F, 0x3F, 0,0])
 
-
-        
         if address > 0x7F :
             log.warning("Short DCC addresses exceed range: {}".format(address))
-        self.set_speed(speed)
+        #self.set_speed(speed)
         #self.set_dir(direction)
-        #self.speed = speed
-        #self.direction = direction
+        self.speed = speed
+        self.dir = direction
 
     def get_speed(self):
         log.debug("Speed getter")
@@ -84,13 +90,11 @@ class MF14_Packet(Packet) :
 
     def set_dir(self, d):
         log.debug("Dir Setter")
-        self.packet[2] &= 0x80
+        self.packet[2] &= 0x7f
         self.packet[2] |= 0x80 if d == common.Direction.FORWARDS else 0
+        self.update_checksum()
     dir = property(get_dir, set_dir)
 
-
-
-                        
 
 class FuncOne_Packet(Packet) :
     def __init__(self, address) :
@@ -98,23 +102,14 @@ class FuncOne_Packet(Packet) :
         self.update_checksum()
 
 
-class C(object):
-    def __init__(self):
-        #self.d=None
-        pass
-    def getx(self):
-        print "+++ getx()"
-        return 10
-    def setx(self, v):
-        print "+++ setx({0})".format(v)
-    def delx(self):
-        print "+++ delx()"
-        del self.d
-    x=property(getx, setx, delx, "Me property 'x'.")
-
-
 if __name__== "__main__" :
     print BA_Packet(1, 1)
     print BA_Packet(1, 0)
     print FuncOne_Packet(1)
-    print MF14_Packet(1,0)
+    m = MF14_Packet(1,0)
+    print m
+    print m.speed
+    m.speed = 16
+    print m.speed
+    
+    
