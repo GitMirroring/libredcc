@@ -24,6 +24,8 @@
 
 from enum import Enum
 
+import DCC
+
 class Loco(object) :
 
     def get_speed(self):
@@ -32,19 +34,18 @@ class Loco(object) :
         self.lm.set_speed(self,speed)
     speed = property(get_speed, set_speed, "Speed of the loco.")
 
-    def get_dir(self):
-        return self.lm.get_dir(self)
+    #def get_dir(self):
+    #    return self.lm.get_dir(self)
     #def set_dir(self, dir):
     #    self.lm.set_dir(self,dir)
     #dir = property(get_dir, set_dir, "Direction of the loco.")
 
-    dir = property(lambda x: lm.get_dir(self),
-                   lambda x, d : lm.set_dir(self,d),
+    dir = property(lambda this: this.lm.get_dir(this),
+                   lambda this, d : this.lm.set_dir(this,d))
 
 
 
-    def __init__(self, name, lm, address,
-    ) :
+    def __init__(self, name, lm, address) :
 
         # convenience
         self.name = name
@@ -58,12 +59,13 @@ class LocoManager :
     def __init__(self) :
         self.locos = {}
 
-    def provideLoco(name, address) :
+    def provideLoco(self, name, address) :
 
-        key = (name, address)
+        #key = (name, address)
+        key = address
         if key not in self.locos :
-            locos[key] = Loco(name, address)
-        return locos[key]
+            self.locos[key] = Loco(name, self, address)
+        return self.locos[key]
 
 class DCCLocoManager(LocoManager) :
 
@@ -71,28 +73,40 @@ class DCCLocoManager(LocoManager) :
     def __init__(self, cs) :
         LocoManager.__init__(self)
         self.packets = {}
+
+        self.cs = cs
+
+        self.running = False
     
-    def provideLoco(name, address) :
+    def provideLoco(self, name, address) :
         loco = LocoManager.provideLoco(self,name,address)
         if loco not in self.packets :
-            packets[Loco] = (
-                MF14_Packet(address),
-                FuncOne_Packet(address)
+            self.packets[loco] = (
+                DCC.MF14_Packet(address),
+                DCC.FuncOne_Packet(address)
                 )
         return loco
 
     def get_dir(self, loco) :
-        return locos[loco][0].dir
+        return self.packets[loco][0].dir
 
     def set_dir(self, loco, d) :
-        locos[loco][0].dir = d
+        self.packets[loco][0].dir = d
 
-    def get_speed(self, loco, v) :
-        return locos[loco][0].speed
+    def get_speed(self, loco) :
+        return self.packets[loco][0].speed
 
     def set_speed(self, loco, v) :
-        locos[loco][0].speed = v
+        self.packets[loco][0].speed = v
 
+    def run(self) :
+
+        while(self.running) :
+            for packets in self.packets.values() :
+                for packet in packets :
+                    self.cs.send(packet)
+            self.cs.send(DCC.IDLE)    
+            
             
             
             

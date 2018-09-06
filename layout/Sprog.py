@@ -83,7 +83,7 @@ class Sprog(CommandStation) :
         CommandStation.send(self,packet)
 
         s = "O " + str(packet) + "\r"
-        log.debug("Packet to send: {}", s)
+        log.debug("Packet to send: {}".format(s))
         self.dev.write(s)
 
         return self.await_prompt()
@@ -105,5 +105,5 @@ class Sprog(CommandStation) :
         self.send(packet)
 
 if __name__== "__main__" :
-    cs = Sprog("/dev/ttyACM1")
+    cs = Sprog("/dev/ttyACM0")
         
