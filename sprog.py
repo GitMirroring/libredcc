@@ -1,9 +1,10 @@
 #!/usr/bin/python
 # -*- coding: latin-1 -*-
 
-from AccessoryManager import AccessoryManager
-from Accessory import Points, Signal
+#from AccessoryManager import AccessoryManager
+#import Accessory 
 from CommandStation import CommandStation
+import DCC
 
 
 import serial
@@ -11,17 +12,11 @@ import serial
 import logging as log
 log.basicConfig(level=log.DEBUG)
 
-class Sprog(CommandStation, AccessoryManager) :
-
-    class Points(Points) :
-
-        def __in
-
-    
+class Sprog(CommandStation) :
 
     def __init__(self, device_name) :
         CommandStation.__init__(self)
-        AccessoryManager.__init__(self)
+        #AccessoryManager.__init__(self)
 
         self.dev = serial.Serial(device_name,
                                 115200,
@@ -36,7 +31,6 @@ class Sprog(CommandStation, AccessoryManager) :
         if self.dev.in_waiting:
             garbage = self.dev.readall()
             log.warn("Collecting garbage input: <{}>".format(garbage))
-
 
     def await_prompt(self) :
         """TODO check for error messages!
@@ -63,16 +57,7 @@ class Sprog(CommandStation, AccessoryManager) :
             return False
         
         return True
-                        
-    def power(self, value) :
 
-        CommandStation.power(self,value)
-
-        # switch power
-        cmd = "+\r" if value else "-\r"
-        self.dev.write(cmd)
-
-        return self.await_prompt()
 
     def send(self, packet) :
         """
@@ -85,7 +70,22 @@ class Sprog(CommandStation, AccessoryManager) :
 
         return self.await_prompt()
 
-        
+    def power(self, value) :
+
+        CommandStation.power(self,value)
+
+        # switch power
+        cmd = "+\r" if value else "-\r"
+        self.dev.write(cmd)
+
+        return self.await_prompt()
+
+    def ba(self, address, value) :
+        packet = DCC.BA_Packet(address, value)
+        self.send(packet)
+        self.send(DCC.Packet.IDLE)
+        self.send(packet)
+
 if __name__== "__main__" :
     cs = SprogCommandStation("/dev/ttyACM1")
         
