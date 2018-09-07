@@ -1,8 +1,32 @@
+#!/usr/bin/python
+# -*- coding: latin-1 -*-
+
+"""
+ * \copyright Copyright 2018 André Grüning <libredcc@email.de>
+ *
+ * \license
+ * This file is part of LibreDCC
+ *
+ * LibreDCC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * LibreDCC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
+ *
+"""
+
 from enum import Enum
 
 import logging
 
-class Resource :
+class MultiLockable(object) :
     """Abstraction of a layout resource such as points, signals and
     sections of trakc that can be acquired and locked by multiple
     users, eg a bt a route.   
@@ -42,7 +66,7 @@ class Resource :
         """
         self.owners.discard(owner)
 
-class Points(Resource) :
+class Points(MultiLockable) :
     """Abstraction of a set of points (AKA switch, turnout).
     """
 
@@ -51,22 +75,20 @@ class Points(Resource) :
         THROWN = 1
         UNKNOWN = 2
 
-    def __init__(self, name, cs, address) :
-        Resource.__init__(self)
+    def __init__(self, name, am, address) :
+        MultiLockable.__init__(self)
 
         self.name = name
         self.address = address
-        self.cs = cs
+        self.am = am
         self.state = Points.State.UNKNOWN
 
     def __str__(self) :
-        return "Points " + str(self.name) + ": " + str(self.address) + ", " + str(self.state) + "| " + Resource.__str__(self)
+        return "Points " + str(self.name) + ": " + str(self.address) + ", " + str(self.state) + "| " + MultiLockable.__str__(self)
 
     def set(self, v) :
-        """to be overriden for the lowlevel stuff
-        """
-        self.state = v
-        return v
+        self.state = am.set(self, v)
+        return self.state
 
 class Signal :
 
@@ -79,7 +101,7 @@ class Signal :
         HP0 = STOP 
         HP1 = PROCEED
 
-    def __init__(self, name, cs, address) :
+    def __init__(self, name, am, address) :
 
         # convenience
         self.name = name
@@ -87,7 +109,7 @@ class Signal :
 
         
         # static data
-        self.cs = cs
+        self.am = am
         self.address = address
 
         # dynamic data

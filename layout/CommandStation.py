@@ -29,8 +29,7 @@ log.basicConfig(level=log.DEBUG)
 class CommandStation() :
 
     def __init__(self) :
-        #self.queue = Queue() # todo which queue? A Fifo
-        self.loco_queue = {}
+        pass
 
     def power(self, value) :
         """

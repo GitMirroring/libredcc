@@ -23,6 +23,8 @@
 """
 
 from enum import Enum
+import itertools as it
+import threading 
 
 import DCC
 
@@ -67,7 +69,7 @@ class LocoManager :
             self.locos[key] = Loco(name, self, address)
         return self.locos[key]
 
-class DCCLocoManager(LocoManager) :
+class DCC_LocoManager(LocoManager) :
 
 
     def __init__(self, cs) :
@@ -77,34 +79,44 @@ class DCCLocoManager(LocoManager) :
         self.cs = cs
 
         self.running = False
+        self.lock = threading.Lock()
     
     def provideLoco(self, name, address) :
         loco = LocoManager.provideLoco(self,name,address)
-        if loco not in self.packets :
-            self.packets[loco] = (
-                DCC.MF14_Packet(address),
-                DCC.FuncOne_Packet(address)
+
+        with self.lock:
+            if loco not in self.packets :
+                self.packets[loco] = (
+                    DCC.MF14_Packet(address),
+                    DCC.FuncOne_Packet(address)
                 )
         return loco
 
     def get_dir(self, loco) :
-        return self.packets[loco][0].dir
+        with self.lock:
+            return self.packets[loco][0].dir
 
     def set_dir(self, loco, d) :
-        self.packets[loco][0].dir = d
+        with self.lock:
+            self.packets[loco][0].dir = d
 
     def get_speed(self, loco) :
-        return self.packets[loco][0].speed
+        with self.lock:
+            return self.packets[loco][0].speed
 
     def set_speed(self, loco, v) :
-        self.packets[loco][0].speed = v
+        with self.lock:
+            self.packets[loco][0].speed = v
 
     def run(self) :
 
         while(self.running) :
-            for packets in self.packets.values() :
-                for packet in packets :
-                    self.cs.send(packet)
+
+            with self.lock :
+                packets = self.packets.values()
+
+            for packet in it.chain.from_iterable(packets) :
+                self.cs.send(packet)
             self.cs.send(DCC.IDLE)    
             
             
