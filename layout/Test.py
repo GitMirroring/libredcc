@@ -24,13 +24,25 @@
 
 from Sprog import Sprog
 from LocoManager import DCC_LocoManager
+from Accessory import DCC_AccessoryManager
+from Points import Points
 
-cs = Sprog("/dev/ttyACM0")
+cs = Sprog("/dev/ttyACM1")
 cs.power(True)
 
 lm = DCC_LocoManager(cs)
 loco = lm.provideLoco("E3", 1)
 lm.provideLoco("Ge4/4", 2)
 
-lm.running = True
-lm.run()
+am = DCC_AccessoryManager(cs)
+
+lever1 = am.provideLever(1)
+
+w1 = Points("W1", lever1)
+
+w1.state = Points.State.THROWN
+w1.state = Points.State.STRAIGHT
+
+
+#lm.running = True
+#lm.run()
