@@ -37,10 +37,10 @@ class MultiLockable() :
         """create a lockable resources and initialise its state
         """
         self.owners = set()
-        self.state = None
+        # self.state = None # state should be dealt with in any derived classes
 
     def __str__(self) :
-        return str(self.owners) + ", " + str(self.state)
+        return str(self.owners) # + ", " + str(self.state)
         
     def lock(self, route, v) :
         """lock this resourse in state v
