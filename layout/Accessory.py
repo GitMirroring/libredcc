@@ -58,7 +58,7 @@ class Lever(object) :
             _v = v
         else :
             if v == Lever.State.PULLED :
-                _v = State.RELEASED
+                _v = Lever.State.RELEASED
             elif v == Lever.State.RELEASED :
                 _v = Lever.State.PULLED
                 
