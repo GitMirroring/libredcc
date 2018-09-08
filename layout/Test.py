@@ -38,8 +38,8 @@ from CommandStation import CommandStation
 import Common
 
 
-cs = Sprog("/dev/ttyACM0")
-#cs = CommandStation()
+#cs = Sprog("/dev/ttyACM0")
+cs = CommandStation()
 
 lm = DCC_LocoManager(cs)
 
