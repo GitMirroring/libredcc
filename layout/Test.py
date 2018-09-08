@@ -42,8 +42,10 @@ import Common
 cs = CommandStation()
 
 lm = DCC_LocoManager(cs)
-loco = lm.provideLoco("E3", 1)
-lm.provideLoco("Ge4/4", 2)
+e3 = lm.provideLoco("E3", 3)
+diesel = lm.provideLoco("Diesel", 4)
+stainz = lm.provideLoco("Stainz", 5)
+
 
 am = DCC_AccessoryManager(cs)
 
