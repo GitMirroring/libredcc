@@ -68,10 +68,6 @@ class BA_Packet(Packet) :
         self.update_checksum()
     state = property(get_gate, set_gate)
     
-        
-
-    
-
 class MF14_Packet(Packet) :
 
     def __init__(self,
@@ -84,7 +80,7 @@ class MF14_Packet(Packet) :
         Packet.__init__(self, [address & 0x7F, 0x3F, 0,0])
 
         if address > 0x7F :
-            log.warning("Short DCC addresses exceed range: {}".format(address))
+            log.warning("Short DCC address exceeds range: {}".format(address))
         #self.set_speed(speed)
         #self.set_dir(direction)
         self.speed = speed
@@ -122,7 +118,7 @@ class MF14_Packet(Packet) :
 
 class FuncOne_Packet(Packet) :
     def __init__(self, address) :
-        Packet.__init__(self, [address & 0x7F, 0x80, 9])
+        Packet.__init__(self, [address & 0x7F, 0x90, 0])
         self.update_checksum()
 
 
