@@ -111,9 +111,10 @@ class DCC_AccessoryManager(AccessoryManager) :
             return Lever.State.UNKNOWN
         # FIXME: work-around for different behaviour of 2.7.12 and 2.7.13 to deal with enums:
         # 12 seems to have .value, but 13 not. 13 converts automatically to integer, and 12 not.
+        # or perhaps it is different version of the enum package in these two installations.
 
         #packet = DCC.BA_Packet(accessory.address, state.value) # works for 2.7.12, but not 2.7.13
-        packet = DCC.BA_Packet(accessory.address, 1 if state == Lever.State.PULLED else 0) 
+        packet = DCC.BA_Packet(accessory.address, 1 if state == Lever.State.PULLED else 0) # works for both
 
         self.cs.send(packet)
         self.cs.send(DCC.IDLE)
