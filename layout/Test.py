@@ -63,6 +63,8 @@ cs.power(True)
 w1.state = Points.State.THROWN
 w2.state = Points.State.STRAIGHT
 
+print "State is {}".format(Points.State.STRAIGHT)
+
 
 #lm.running = Truexs
 #lm.run()
