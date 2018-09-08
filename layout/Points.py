@@ -103,10 +103,9 @@ class Points(object, MultiLockable) :
         else :
             log.warn("Requested unknown state {} for {}.".format(state, self))
         return self.__state
-
     def get(self) :
         return self.__state
-    state = property(get, set, None, "set points")
+    state = property(get, set, "set points")
                      
 
 class Signal(object) :
