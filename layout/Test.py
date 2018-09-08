@@ -42,6 +42,8 @@ cs = Sprog("/dev/ttyACM0")
 #cs = CommandStation()
 
 lm = DCC_LocoManager(cs)
+
+
 e3 = lm.provideLoco("E3", 3)
 diesel = lm.provideLoco("Diesel", 4)
 stainz = lm.provideLoco("Stainz", 5)
