@@ -25,7 +25,7 @@ import logging as log
 
 log.basicConfig(level=log.DEBUG, filename="layout.log")
 console = log.StreamHandler()
-console.setLevel(log.WARN)
+console.setLevel(log.INFO)
 log.getLogger('').addHandler(console)
 
 log.warn("Warn message")
@@ -38,8 +38,8 @@ from CommandStation import CommandStation
 import Common
 
 
-#cs = Sprog("/dev/ttyACM0")
-cs = CommandStation()
+cs = Sprog("/dev/ttyACM0")
+#cs = CommandStation()
 
 lm = DCC_LocoManager(cs)
 
@@ -60,6 +60,9 @@ lever11 = am.provideLever(11)
 
 w1 = Points("W1", lever9)
 w2 = Points("W2", lever11)
+
+
+
 cs.power(True)
 
 w1.state = Points.State.THROWN
