@@ -21,14 +21,24 @@
  * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
  *
 """
+import logging as log
+
+log.basicConfig(level=log.DEBUG, filename="layout.log")
+console = log.StreamHandler()
+console.setLevel(log.WARN)
+log.getLogger('').addHandler(console)
+
+log.warn("Warn message")
 
 from Sprog import Sprog
 from LocoManager import DCC_LocoManager
 from Accessory import DCC_AccessoryManager
 from Points import Points
+from CommandStation import CommandStation
 
-cs = Sprog("/dev/ttyACM1")
-cs.power(True)
+
+#cs = Sprog("/dev/ttyACM0")
+cs = CommandStation()
 
 lm = DCC_LocoManager(cs)
 loco = lm.provideLoco("E3", 1)
@@ -40,9 +50,11 @@ lever1 = am.provideLever(1)
 
 w1 = Points("W1", lever1)
 
+cs.power(True)
+
 w1.state = Points.State.THROWN
 w1.state = Points.State.STRAIGHT
 
 
-#lm.running = True
+#lm.running = Truexs
 #lm.run()
