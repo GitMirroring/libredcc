@@ -165,7 +165,7 @@ class Hsi88SensorManager(SensorManager) :
 
 if __name__== "__main__" :
 
-    sm = Hsi88SensorManager("/dev/ttyACM2")
+    sm = Hsi88SensorManager("/dev/ttyACM1")
     sm.setup(1,2,3)
     sm.provideSensor(0)
     sm.provideSensor(15)

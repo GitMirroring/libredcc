@@ -32,9 +32,10 @@ log.warn("Warn message")
 
 from Sprog import Sprog
 from LocoManager import DCC_LocoManager
-from Accessory import DCC_AccessoryManager
+from Accessory import DCC_AccessoryManager 
 from Points import Points
 from CommandStation import CommandStation
+import Common
 
 
 cs = Sprog("/dev/ttyACM0")

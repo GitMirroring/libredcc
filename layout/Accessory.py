@@ -83,7 +83,7 @@ class DCC_AccessoryManager(AccessoryManager) :
 
     def set(self, accessory, state) :
 
-        if state != Lever.State.RELEASED and state != Lever.State.PULLED :
+        if (state != Lever.State.RELEASED) and (state != Lever.State.PULLED) :
             log.warn("Requesting unhandled state {} for {}".format(state, accessory))
             return Lever.State.UNKNOWN
 

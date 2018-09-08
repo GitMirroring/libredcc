@@ -77,10 +77,10 @@ class Points(object, MultiLockable) :
         THROWN = 1
         UNKNOWN = -1
 
-    def __init__(self, name, lever, state=State.UNKNOWN) :
+    def __init__(self, name, lever, __state=State.UNKNOWN) :
 
         self.name = name
-        self.__state = state
+        self.__state = __state
         self.lever = lever
 
         MultiLockable.__init__(self)
