@@ -56,6 +56,8 @@ lever9 = am.provideLever(9)
 lever10 = am.provideLever(10)
 lever11 = am.provideLever(11)
 
+print "State is {}".format(Points.State.STRAIGHT)
+
 w1 = Points("W1", lever9)
 w2 = Points("W2", lever11)
 cs.power(True)
@@ -63,7 +65,7 @@ cs.power(True)
 w1.state = Points.State.THROWN
 w2.state = Points.State.STRAIGHT
 
-print "State is {}".format(Points.State.STRAIGHT)
+
 
 
 #lm.running = Truexs
