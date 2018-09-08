@@ -40,16 +40,4 @@ class CommandStation() :
     def send(self, packet) :
         """
         """
-        log.debug("Sending DCC packet <{}>.".format(packet))
-
-    def ba(adddress, state) :
-        pass
-
-                      
-    def run() :
-        """TODO test for termination?
-        """
-        while True :
-            for loco in loco_queue :
-                for packet in loco.values() :
-                    self.send(packet)
+        # log.debug("Sending DCC packet <{}>.".format(packet))

@@ -24,7 +24,8 @@
 
 from enum import Enum
 import itertools as it
-import threading 
+import threading
+import logging as log
 
 import DCC
 
@@ -70,7 +71,14 @@ class LocoManager :
         return self.locos[key]
 
 class DCC_LocoManager(LocoManager) :
+    """
+    The lock is not neccessary if packets is not modified after the
+    thread has been started up or if it is confirmed that dicts can be
+    read and new elements inserted concurrently.  
 
+    However without this loco in DCC_LocoManager we would need to set
+    locks on the packets individually.
+    """
 
     def __init__(self, cs) :
         LocoManager.__init__(self)
@@ -78,7 +86,6 @@ class DCC_LocoManager(LocoManager) :
 
         self.cs = cs
 
-        self.running = False
         self.lock = threading.Lock()
     
     def provideLoco(self, name, address) :
@@ -108,7 +115,21 @@ class DCC_LocoManager(LocoManager) :
         with self.lock:
             self.packets[loco][0].speed = v
 
+    def start(self) :
+        self.thread = threading.Thread(target=self.run,
+                             name=str(self.__class__),
+        )
+        self.running = True
+        self.thread.start()
+
+    def stop(self) :
+        self.running = False
+        self.thread.join()
+        
+
     def run(self) :
+
+        log.info("Thread {} starting.".format(self.thread.name))
 
         while(self.running) :
 
@@ -117,20 +138,7 @@ class DCC_LocoManager(LocoManager) :
 
             for packet in it.chain.from_iterable(packets) :
                 self.cs.send(packet)
-            self.cs.send(DCC.IDLE)    
-            
-            
-            
-            
-        
-        
+            self.cs.send(DCC.IDLE)
 
-        
-
-
-
-        
-
-        
-
+        log.info("Thread {} ending.".format(self.thread.name))
         

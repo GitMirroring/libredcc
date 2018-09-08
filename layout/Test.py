@@ -37,8 +37,8 @@ from Points import Points
 from CommandStation import CommandStation
 
 
-#cs = Sprog("/dev/ttyACM0")
-cs = CommandStation()
+cs = Sprog("/dev/ttyACM0")
+#cs = CommandStation()
 
 lm = DCC_LocoManager(cs)
 loco = lm.provideLoco("E3", 1)
@@ -46,14 +46,17 @@ lm.provideLoco("Ge4/4", 2)
 
 am = DCC_AccessoryManager(cs)
 
-lever1 = am.provideLever(1)
+lever7 = am.provideLever(7)
+lever9 = am.provideLever(9)
+lever10 = am.provideLever(10)
+lever11 = am.provideLever(11)
 
-w1 = Points("W1", lever1)
-
+w1 = Points("W1", lever9)
+w2 = Points("W2", lever11)
 cs.power(True)
 
 w1.state = Points.State.THROWN
-w1.state = Points.State.STRAIGHT
+w2.state = Points.State.STRAIGHT
 
 
 #lm.running = Truexs

@@ -23,9 +23,9 @@
 """
 
 from CommandStation import CommandStation
-
 import DCC
 import serial
+import threading
 
 import logging as log
 log.basicConfig(level=log.DEBUG)
@@ -50,12 +50,14 @@ class Sprog(CommandStation) :
             garbage = self.dev.readall()
             log.warn("Collecting garbage input: <{}>".format(garbage))
 
+        self.lock = threading.Lock()
+
     def await_prompt(self) :
         """TODO check for error messages!
         """
         # prompt ends in '> \r'
         prompt = self.dev.read_until('> ')
-        log.debug("Prompt: <{}>".format(prompt))
+        #log.debug("Prompt: <{}>".format(prompt))
 
         # did we time out? or get the correct prompt?
         if prompt[-2:] != '> ' :
@@ -83,10 +85,13 @@ class Sprog(CommandStation) :
         CommandStation.send(self,packet)
 
         s = "O " + str(packet) + "\r"
-        log.debug("Packet to send: {}".format(s))
-        self.dev.write(s)
+        # log.debug("Packet to send: {}".format(s))
 
-        return self.await_prompt()
+        with self.lock :
+            self.dev.write(s)
+            ok = self.await_prompt()
+
+        return ok
 
     def power(self, value) :
 
@@ -94,15 +99,17 @@ class Sprog(CommandStation) :
 
         # switch power
         cmd = "+\r" if value else "-\r"
-        self.dev.write(cmd)
 
-        return self.await_prompt()
+        with self.lock:
+            self.dev.write(cmd)
+            ok = self.await_prompt()
+        return ok
 
-    def ba(self, address, value) :
-        packet = DCC.BA_Packet(address, value)
-        self.send(packet)
-        self.send(DCC.Packet.IDLE)
-        self.send(packet)
+    #def ba(self, address, value) :
+    #    packet = DCC.BA_Packet(address, value)
+    #    self.send(packet)
+    #    self.send(DCC.Packet.IDLE)
+    #    self.send(packet)
 
 if __name__== "__main__" :
     cs = Sprog("/dev/ttyACM0")
