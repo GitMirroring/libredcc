@@ -37,10 +37,11 @@ class Lever(object) :
         PULLED = 1
         UNKNOWN = -1
 
-    def __init__(self, am, address, state = State.UNKNOWN) :
+    def __init__(self, am, address, invert = False, state = State.UNKNOWN) :
 
         self.address = address
         self.am = am
+        self.invert = invert
         self.__state = state
 
     def __repr__(self) :
@@ -52,8 +53,26 @@ class Lever(object) :
 
     def set(self, v) :
         log.debug("Lever requested state: {}".format(v))
-        self.__state = self.am.set(self, v)
+
+        if not self.invert :
+            _v = v
+        else :
+            if v == Lever.State.PULLED :
+                _v = State.RELEASED
+            elif v == Lever.State.RELEASED :
+                _v = Lever.State.PULLED
+                
+        _v = self.am.set(self, _v)
+
+        if not self.invert :
+            self.__state = _v
+        else :
+            if _v == Lever.State.PULLED :
+                self.__state = Lever.State.RELEASED
+            elif _v == Lever.State.RELEASED :
+                self.__state = Lever.State.PULLED
         return self.__state
+
     def get(self) :
         return self.__state
     state = property(get, set, None, "Set the state of this accessory.")
@@ -65,9 +84,9 @@ class AccessoryManager :
     def __init__(self) :
         self.accessories = dict()
 
-    def provideLever(self, address) :
+    def provideLever(self, address, invert=False) :
         if address not in self.accessories :
-            self.accessories[address] = Lever(self, address)
+            self.accessories[address] = Lever(self, address, invert)
         else :
             log.info("Request of existing accessory: {}".format(self.accessories[address]))
         return self.accessories[address]

@@ -54,7 +54,7 @@ am = DCC_AccessoryManager(cs)
 lever7 = am.provideLever(7)
 lever9 = am.provideLever(9)
 lever10 = am.provideLever(10)
-lever11 = am.provideLever(11)
+lever11 = am.provideLever(11,invert=True)
 
 #print "State is {}".format(int(Points.State.STRAIGHT))
 
