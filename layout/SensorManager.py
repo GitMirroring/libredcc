@@ -128,7 +128,7 @@ class Hsi88SensorManager(SensorManager) :
 
             # cut processed part of response
             response = response[3:-1]
-            if len(response) % 6 != 0 or len(response) // 6 != num_modules :
+            if (len(response) % 6 != 0) or (len(response) // 6 != num_modules) :
                 logging.warn("Malformatted sensor response: {}".format(response))
 
             #  parse response into modules

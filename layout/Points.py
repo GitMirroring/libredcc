@@ -94,6 +94,7 @@ class Points(object, MultiLockable) :
         return ",".join(sb)
               
     def set(self, state) :
+        log.debug("Points setting to state {}".format(state))
         if state == Points.State.STRAIGHT :
             self.lever.state = Lever.State.RELEASED
             self.__state = state
