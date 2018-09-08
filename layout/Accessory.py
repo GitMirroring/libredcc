@@ -73,6 +73,7 @@ class AccessoryManager :
 
     def set(self, accessory, state) :
         log.info("Virtual: Setting {} to {}.".format(accessory, state))
+        return state
 
 
 class DCC_AccessoryManager(AccessoryManager) :
