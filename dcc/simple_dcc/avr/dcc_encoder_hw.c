@@ -1,5 +1,5 @@
 /* 
- * Copyright 2014-2017 André Grüning <libredcc@email.de>
+ * Copyright 2014-2018 André Grüning <libredcc@email.de>
  *
  * This file is part of LibreDCC.
  *
@@ -37,8 +37,8 @@
 #define HALF_PERIOD_0 (2*HALF_PERIOD_1) // us duration of 0 signal
 #define PRESCALER 8
 
-//! \todo write some error checking guarsing against under and
-//! overflue of the TICKS value wrt to the PRESCALER
+//! \todo write some error checking guarding against under- and
+//! overflow of the TICKS value wrt to the PRESCALER
 #define ONE_TICKS ((HALF_PERIOD_1 * F_CPU_MHZ) / PRESCALER)
 #define ZERO_TICKS (2*ONE_TICKS)
 
@@ -245,7 +245,7 @@ blocks hard on flag! Must not be called from an ISR **/
 void commit_packet(const dcc_packet* const new_packet) {
   while(flag && is_dcc_on()); // wait until last packet has been processed
                // better sleep here instead?
-  packet = *new_packet; // this operation is not atmic, it copies the packet
+  packet = *new_packet; // this operation is not atomic, it copies the packet
   flag = 1; // but should not do any harm, because this one is atomic
 }
 
