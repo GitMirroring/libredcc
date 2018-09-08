@@ -51,6 +51,7 @@ class Lever(object) :
         return " ".join(sb)
 
     def set(self, v) :
+        log.debug("Lever requested state: {}".format(v))
         self.__state = self.am.set(self, v)
         return self.__state
     def get(self) :
