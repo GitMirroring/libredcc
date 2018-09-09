@@ -23,7 +23,7 @@
 """
 
 
-import logging
+import logging as log
 
 from enum import Enum
 
@@ -53,28 +53,27 @@ class Route :
         True. 
         """
 
-        # Convenience
+        # For human convenience
         self.name = name
 
-        # Static Fields
+        # Fields fixed a construction
         self.down = down
         self.up = up
         self.interlocking = interlocking
         # self.state = Route.State.AVAILABLE # TODO: do we need this
         # variable?
 
-        # Dynamic Fields
+        # Dynamic fields
         self.train = None
 
     def __str__(self) :
         # return "Route " + self.name + ": " + str(self.state) + ", "
         # + self.train
-        return "Route " + self.name + ": " + str(self.train)
+        return "Route(" + self.name + ", " + str(self.train) + ")"
 
-    def lock(self) :
-        """Locks resources in the state required for the route.
+    def __lock(self) :
+        """Locks resources in states required for the route.
         """
-
         locked = { r for r in self.interlocking.keys() if r.lock(self, self.interlocking[r]) == True }
 
         # all locked?
@@ -87,54 +86,70 @@ class Route :
 
         unavailable = set(self.interlocking) - locked;
         for r in unavailable :
-            logging.info(
-                """Could not acquire resource {} in state {} for route {} held by {}.
-                """, r, unavailable[r], self, r.owners)
+            log.info(
+                """Could not acquire resources {} in state {} for route {} held by {}.
+                """.format(r, self.interlocking[r], self, r.owners))
         return False
 
-    def set(self, train) :
+    def set(self) :
         """
-        TODO also release section, signal and owner on failure.
+        set the route for the train in the down section
         """
 
         # Route available?
         if self.train is not None :
-            logging.info("{} held by {}".format(self, self.train))
+            log.info("{} held by {}".format(self, self.train))
             return False
 
+        # Does up block have a train?
+        if self.down.state == Block.State.FREE or self.down.train is None :
+            log.info("Staring block {} does not have a train for {}".format(self.down, self))
+            return False
+            # Alternatively acquire the route for None, and do not set the sensor events?
+        self.train = self.down.train
+
         # Target block available? 
-        if self.up.lock(train, Block.State.FREE) is False :
-            logging.info("{} held by {}.".format(self.up, self.train))
+        if self.up.reserve(train) == False :
+            log.info("{} held by {}.".format(self.up, self.train))
             return False
 
         # Starting signal available?
-        if self.down.upSignal is not None and self.down.upSignal.lock(self) is False :
-            logging.info("{} held by {}".format(self.down.upSignal, self.down.upSignal.owner))
-            self.up.unlock(train)
+        if self.down.upSignal is not None and self.down.upSignal.lock(self) == False :
+            log.info("{} held by {}".format(self.down.upSignal, self.down.upSignal.owner))
+            self.up.release(self.train)
+            self.train = None
             return False
 
         # Interlocked resources available?
         if self.lock() is False:
             # logging done by lock().
             if self.down.Signal is not None : self.down.upSignal.unlock(self)
-            self.up.unlock(train)
+            self.up.release(self.train)
+            self.train = None
+            return False
                         
-
-        self.train = train
-
         # Provide for signal fall.
         if self.down.upSignal is not None :
             self.up.downSensor.registerOnce(
                 lambda state : state == Sensor.State.ACTIVE,
                 self.down.upSignal.stop
             )
+        # Provide for advancing block state.
+        self.up.downSensor.registerOnce(
+            self.down.onEntering
+        )
 
         # Provide for release when train in target block.
         self.up.upSensor.registerOnce(
             lambda state : state == Sensor.State.ACTIVE,
             self.release)
-
-        logging.debug("{} set".format(self))
+        self.up.upSensor.registerOnce(
+            self.down.onExit
+            )
+        self.up.upSensor.registerOnce(
+            self.down.onEntered
+            )
+        log.info("{} set".format(self))
         
     def unlock(self) :
         """TODO Naming is unfortunate -- as all other resources use this
@@ -143,6 +158,9 @@ class Route :
         
         for r in self.interlocking.keys() :
             r.unlock(self)
+
+    XXX check release whether it releaded all resources. and include
+    way to reset or revoke a route! 
 
     def release(self, dummy) :
         """
@@ -156,6 +174,6 @@ class Route :
         self.up.unlock(self.train) # 
         self.train = None
 
-        logging.debug("{} released.".format(self))
+        log.debug("{} released.".format(self))
 
 
