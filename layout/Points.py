@@ -54,7 +54,7 @@ class MultiLockable() :
 
         # if other owners, nothing we can do:
         if len(self.owners) != 0 :
-            logging.info("{} is already locked by {}".format(self, self.owners))
+            log.info("{} is already locked by {}".format(self, self.owners))
             return False;
 
         # no other owner: need to set on the layout:
@@ -136,14 +136,14 @@ class Signal(object) :
             self.owner = route
             return True
         else :
-            logging.info("{} not held by {}.".format(self, route))
+            log.info("{} not held by {}.".format(self, route))
             return False
 
     def unlock(self, route) :
         if route == self.owner :
             self.owner = None
         else :
-            logging.info("{} not held by {}.".format(route, self.owner))
+            log.info("{} not held by {}.".format(route, self.owner))
             
 
     def set(self, aspect) :
@@ -154,7 +154,7 @@ class Signal(object) :
             self.lever = Lever.State.RELEASED
             self.__aspect = aspect
             
-        logging.debug("Setting {} to {}".format(self, aspect))
+        log.debug("Setting {} to {}".format(self, aspect))
         
     def stop(self) :
         self.set(Signal.Aspect.STOP)
