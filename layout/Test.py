@@ -139,8 +139,8 @@ loop2right = Route(
 )
 
 
-left2main.set("Zug1")
+#left2main.set("Zug1")
 #left2loop.set("Zug2")
-main2right.set("Zug3")
-left2main.release("Zug1")
-left2main.set("Zug4")
+#main2right.set("Zug3")
+#left2main.release("Zug1")
+#left2main.set("Zug4")
