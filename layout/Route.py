@@ -82,16 +82,14 @@ class Route :
             return True
 
         # unwind partially locked resources:
-        for k,v in locked :
+        for k in locked :
             k.unlock(self)
 
         unavailable = set(self.interlocking) - locked;
-        for (r,v) in unavailable :
+        for r in unavailable :
             logging.info(
                 """Could not acquire resource {} in state {} for route {} held by {}.
-                """, r, v, self, r.owners)
-            unavailable.add(r)
-
+                """, r, unavailable[r], self, r.owners)
         return False
 
     def set(self, train) :
