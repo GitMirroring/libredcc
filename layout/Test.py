@@ -30,46 +30,119 @@ log.getLogger('').addHandler(console)
 
 log.warn("Warn message")
 
-from Sprog import Sprog
-from LocoManager import DCC_LocoManager
-from Accessory import DCC_AccessoryManager 
-from Points import Points
-from CommandStation import CommandStation
 import Common
 
+from Sprog import Sprog
+from LocoManager import LocoManager, DCC_LocoManager
+from Accessory import AccessoryManager, DCC_AccessoryManager
+from SensorManager import SensorManager
+from Points import Points, Signal
+from CommandStation import CommandStation
 
-cs = Sprog("/dev/ttyACM0")
-#cs = CommandStation()
+from Block import Block
+from Route import Route
 
-lm = DCC_LocoManager(cs)
+#cs = Sprog("/dev/ttyACM0")
+#lm = DCC_LocoManager(cs)
+#am = DCC_AccessoryManager(cs)
+#sm = Hsi88SensorManager("/dev/ttyACM1")
 
+#cs.power(True)
+#lm.start()
+
+
+
+vlm = LocoManager()
+vam = AccessoryManager()
+vsm = SensorManager()
+
+lm = vlm
+am = vam
+sm = vsm
 
 e3 = lm.provideLoco("E3", 3)
 diesel = lm.provideLoco("Diesel", 4)
 stainz = lm.provideLoco("Stainz", 5)
-
-
-am = DCC_AccessoryManager(cs)
 
 lever7 = am.provideLever(7)
 lever9 = am.provideLever(9)
 lever10 = am.provideLever(10)
 lever11 = am.provideLever(11,invert=True)
 
-#print "State is {}".format(int(Points.State.STRAIGHT))
-
 w1 = Points("W1", lever9)
 w2 = Points("W2", lever11)
 
+A = Signal("A", lever7)
+F = Signal("F", lever10)
 
 
-cs.power(True)
 
-w1.state = Points.State.THROWN
+
+w1.state = Points.State.STRAIGHT # Why six time on log?
 w2.state = Points.State.STRAIGHT
 
+left = Block(
+    name="Left",
+    downSensor = sm.provideSensor(1),
+    upSensor = sm.provideSensor(2),
+    upSignal = A
+)
+
+main = Block(
+    name="Main",
+    downSensor = sm.provideSensor(3),
+    upSensor = sm.provideSensor(4),
+#     downSignal = am.provideSignal("P1", None),
+#     upSignal = am.provideSignal("N1", None),
+ )
+
+loop = Block(
+    name="Loop",
+    downSensor = sm.provideSensor(5),
+    upSensor = sm.provideSensor(6),
+#     downSignal = am.provideSignal("P2", None),
+#     upSignal = am.provideSignal("N2", None)
+ )
+
+right = Block(
+    name="Right",
+    downSensor = sm.provideSensor(7),
+    upSensor = sm.provideSensor(8),
+    downSignal = F
+)
 
 
+left2main = Route(
+    name = "left2main",
+    down = left,
+    up = main,
+    interlocking = { w1 : Points.State.STRAIGHT }
+)
 
-#lm.running = Truexs
-#lm.run()
+left2loop = Route(
+    name = "left2loop",
+    down = left,
+    up = loop,
+    interlocking = { w1 : Points.State.THROWN }
+)
+
+main2right = Route(
+    name = "main2right",
+    down = main,
+    up = right,
+    interlocking = {w2 : Points.State.STRAIGHT }
+)
+
+loop2right = Route(
+    name = "loop2right",
+    down = loop,
+    up = right,
+    interlocking = {w2, Points.State.THROWN }
+)
+
+
+left2main.set("Zug1")
+#left2loop.set("Zug2")
+main2right.set("Zug3")
+left2main.release("Zug1")
+left2main.set("Zug4")

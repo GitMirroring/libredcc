@@ -139,11 +139,11 @@ class Signal(object) :
             logging.info("{} not held by {}.".format(self, route))
             return False
 
-        def unlock(self, route) :
-            if route == self.owner :
-                self.owner = None
-            else :
-                logging.info("{} not held by {}.".format(route, self.owner))
+    def unlock(self, route) :
+        if route == self.owner :
+            self.owner = None
+        else :
+            logging.info("{} not held by {}.".format(route, self.owner))
             
 
     def set(self, aspect) :
