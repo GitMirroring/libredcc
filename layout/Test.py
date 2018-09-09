@@ -47,9 +47,10 @@ from Route import Route
 #am = DCC_AccessoryManager(cs)
 #sm = Hsi88SensorManager("/dev/ttyACM1")
 
+
 #cs.power(True)
 #lm.start()
-
+#sm.start()
 
 
 vlm = LocoManager()
@@ -137,7 +138,7 @@ loop2right = Route(
     name = "loop2right",
     down = loop,
     up = right,
-    interlocking = {w2, Points.State.THROWN }
+    interlocking = {w2: Points.State.THROWN }
 )
 
 

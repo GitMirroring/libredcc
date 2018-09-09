@@ -124,6 +124,8 @@ class DCC_LocoManager(LocoManager) :
 
     def stop(self) :
         self.running = False
+        self.dev.cancel_write()
+        self.dev.cancel_read()
         self.thread.join()
         
 
