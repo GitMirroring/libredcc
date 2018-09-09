@@ -42,23 +42,21 @@ from CommandStation import CommandStation
 from Block import Block
 from Route import Route
 
-#cs = Sprog("/dev/ttyACM0")
-#lm = DCC_LocoManager(cs)
-#am = DCC_AccessoryManager(cs)
-#sm = Hsi88SensorManager("/dev/ttyACM1")
-
-#cs.power(True)
-#lm.start()
-
-
-
 vlm = LocoManager()
 vam = AccessoryManager()
 vsm = SensorManager()
 
+cs = Sprog("/dev/ttyACM0")
+#lm = DCC_LocoManager(cs)
+am = DCC_AccessoryManager(cs)
+sm = Hsi88SensorManager("/dev/ttyACM1")
+
+cs.power(True)
+#lm.start()
+
 lm = vlm
-am = vam
-sm = vsm
+#am = vam
+#sm = vsm
 
 e3 = lm.provideLoco("E3", 3)
 diesel = lm.provideLoco("Diesel", 4)

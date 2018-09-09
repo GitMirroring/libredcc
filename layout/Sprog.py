@@ -37,7 +37,7 @@ class Sprog(CommandStation) :
         #AccessoryManager.__init__(self)
 
         self.dev = serial.Serial(device_name,
-                                115200,
+                                  9600,
                                 timeout = 10
                                 )
 

@@ -2,6 +2,7 @@
 # MCU_TARGET = atmega32u4
 # CHIP = m32u4
 # PROGRAMMER = avr109
+# LIBS += -lacm
 
 # normal Arduino Uno:
 ARCH ?= avr
@@ -16,7 +17,7 @@ PRG = simple_dcc
 OBJ = $(PRG).o dcc_encoder_hw.o ../share/r_io.o ../share/sprog.o ../share/service_mode.o ../share/dcc_encoder_core.o
 
 #LIBS1 = dcc uart
-LIBS = -ldcc -luart -lacm
+LIBS += -ldcc -luart #lacm
 
 OPTIMIZE = -O2
 
