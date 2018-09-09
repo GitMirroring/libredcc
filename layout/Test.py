@@ -35,7 +35,7 @@ import Common
 from Sprog import Sprog
 from LocoManager import LocoManager, DCC_LocoManager
 from Accessory import AccessoryManager, DCC_AccessoryManager
-from SensorManager import SensorManager
+from SensorManager import SensorManager, Hsi88SensorManager
 from Points import Points, Signal
 from CommandStation import CommandStation
 
