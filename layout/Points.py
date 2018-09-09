@@ -59,7 +59,7 @@ class MultiLockable() :
 
         # no other owner: need to set on the layout:
         self.owners.add(route)
-        logger.debug("Setting {} to {} on layout".format(self, v))
+        log.debug("Setting {} to {} on layout".format(self, v))
         return self.set(v) == v
 
     def unlock(self, owner) :
