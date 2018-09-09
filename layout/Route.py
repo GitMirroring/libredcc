@@ -22,6 +22,7 @@
  *
 """
 
+
 import logging
 
 from enum import Enum
@@ -74,8 +75,7 @@ class Route :
         """Locks resources in the state required for the route.
         """
 
-        
-        locked = { r for r in self.interlocking if r.lock(self, self.interlocking[r]) == True }
+        locked = { r for r in self.interlocking.keys() if r.lock(self, self.interlocking[r]) == True }
 
         # all locked?
         if len(locked) == len(self.interlocking) :
@@ -105,21 +105,21 @@ class Route :
             return False
 
         # Target block available? 
-        if self.up.lock(self.train, Block.State.FREE) is False :
+        if self.up.lock(train, Block.State.FREE) is False :
             logging.info("{} held by {}.".format(self.up, self.train))
             return False
 
         # Starting signal available?
         if self.down.upSignal is not None and self.down.upSignal.lock(self) is False :
             logging.info("{} held by {}".format(self.down.upSignal, self.down.upSignal.owner))
-            self.up.unlock(self)
+            self.up.unlock(train)
             return False
 
         # Interlocked resources available?
         if self.lock() is False:
             # logging done by lock().
             if self.down.Signal is not None : self.down.upSignal.unlock(self)
-            self.up.unlock(self)
+            self.up.unlock(train)
                         
 
         self.train = train
@@ -147,11 +147,15 @@ class Route :
             r.unlock(self)
 
     def release(self, dummy) :
+        """
+        TODO: does it make sense for the block to be unlocked? -- perhaps only if 
+        The train is really there? -- ie the route wasn't taken backm but really run.
+        """
 
         self.unlock()
         if self.down.upSignal is not None :
             self.down.upSignal.unlock(self)
-        self.up.unlock(self)
+        self.up.unlock(self.train) # 
         self.train = None
 
         logging.debug("{} released.".format(self))

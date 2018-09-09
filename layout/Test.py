@@ -42,14 +42,14 @@ from CommandStation import CommandStation
 from Block import Block
 from Route import Route
 
-vlm = LocoManager()
-vam = AccessoryManager()
-vsm = SensorManager()
-
 cs = Sprog("/dev/ttyACM0")
 #lm = DCC_LocoManager(cs)
 am = DCC_AccessoryManager(cs)
 sm = Hsi88SensorManager("/dev/ttyACM1")
+
+vlm = LocoManager()
+vam = AccessoryManager()
+vsm = SensorManager()
 
 cs.power(True)
 #lm.start()
@@ -135,7 +135,7 @@ loop2right = Route(
     name = "loop2right",
     down = loop,
     up = right,
-    interlocking = {w2, Points.State.THROWN }
+    interlocking = {w2: Points.State.THROWN }
 )
 
 

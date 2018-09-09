@@ -94,6 +94,8 @@ class Hsi88SensorManager(SensorManager) :
         if mode != "t1" :
             logging.warn("HSI88 not in ASCII mode")
 
+        self.running = False
+
     def setup(self, left, middle = 0, right = 0) :
         """Setup HSI88 with the number of modules given for the three
         chains left, middel, and right.
@@ -118,12 +120,21 @@ class Hsi88SensorManager(SensorManager) :
         # provide space for internal state of modules
         self.state = reported * [0x0000]
 
-    def parseSensors(self) :
-        """ 
-        waits on the HSI88 device for any sensor updates and calls the
-        update method of the sensor.
+    def start() :
+        self.thread = threading.Thread(
+            target = self.run(),
+            name = str(self.__class),
+        )
+        self.running = True
+        self.thread.start()
 
-        Side effect: sets timeout to infinite (ie blocking potentially
+    def stop() :
+        self.running = False
+        self.dev.cancel_read()
+        self.thread.join()
+
+    def run() :
+        """Side effect: sets timeout to infinite (ie blocking potentially
         forever)
         TODO: make it wait a long time and report that no data has
         been received for a long time, eg 100 seconds?
@@ -131,57 +142,61 @@ class Hsi88SensorManager(SensorManager) :
         TODO: introduce threading.
         """
 
+        logging.info("Starting thread for {}".format(str(type(self))))
+
         self.dev.timeout = 120
 
-        # eternal loop to read in sensor updates from the hardware
-        while(True) :
+        while (self.running) :
+            self.parseSensors()
 
-            response = self.dev.read_until('\r')
-            logging.debug("Sensor response: <{}>".format(response))
 
+    def parseSensors(self) :
+        """ 
+        waits on the HSI88 device for any sensor updates and calls the
+        update method of the sensor.
+        """
+
+        response = self.dev.read_until('\r')
+        logging.debug("Sensor response: <{}>".format(response))
             
-            # check sanity of response
-            if response[0] != 'i' :
-                logging.warn("Sensor response does not start with 'i': {}".format(response[0]))
-                continue
+        # check sanity of response
+        if response[0] != 'i' :
+            logging.warn("Sensor response does not start with 'i': {}".format(response[0]))
+        num_modules = int(response[1:2], 16)
+        
+        # cut processed part of response
+        response = response[3:-1]
+        if (len(response) % 6 != 0) or (len(response) // 6 != num_modules) :
+            logging.warn("Malformatted sensor response: {}".format(response))
+            
+        #  parse response into modules
+        for i in range(0,len(response), 6) :
 
-            num_modules = int(response[1:2], 16)
-
-            # cut processed part of response
-            response = response[3:-1]
-            if (len(response) % 6 != 0) or (len(response) // 6 != num_modules) :
-                logging.warn("Malformatted sensor response: {}".format(response))
-
-            #  parse response into modules
-            for i in range(0,len(response), 6) :
-
-                v = int(response[i:i+6], 16)
-                sensors = v & 0xFFFF
-                module =  ((v >> 16) & 0xFF ) - 1
-
+            v = int(response[i:i+6], 16)
+            sensors = v & 0xFFFF
+            module =  ((v >> 16) & 0xFF ) - 1
                 
-                # changes to sensor states in this module?
-                changes = sensors ^ self.state[module]
+            # changes to sensor states in this module?
+            changes = sensors ^ self.state[module]
+            if changes != 0 :
 
-                if changes != 0 :
+                self.state[module] ^= changes
+                baseAddr = module * 16
 
-                    self.state[module] ^= changes
-                    baseAddr = module * 16
-
-                    # update all sensors that have changes
-                    mask = 1;
-                    for offset in range(16) :
-                        if changes & mask != 0 :
-                            sensorAddr = baseAddr + offset
-                            if self.state[module] & mask == 0 :
-                                if sensorAddr in self.sensors:
-                                    self.sensors[sensorAddr].update(Sensor.State.INACTIVE)
+                # update all sensors that have changes
+                mask = 1;
+                for offset in range(16) :
+                    if changes & mask != 0 :
+                        sensorAddr = baseAddr + offset
+                        if self.state[module] & mask == 0 :
+                            if sensorAddr in self.sensors:
+                                self.sensors[sensorAddr].update(Sensor.State.INACTIVE)
                                 logging.debug("Sensor {} inactive.".format(sensorAddr))
                             else :
                                 if sensorAddr in self.sensors:
                                     self.sensors[sensorAddr].update(Sensor.State.ACTIVE)
-                                logging.debug("Sensor {} active.".format(sensorAddr))
-                        mask <<= 1
+                                    logging.debug("Sensor {} active.".format(sensorAddr))
+                    mask <<= 1
 
 
 if __name__== "__main__" :
