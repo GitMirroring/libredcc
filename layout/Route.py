@@ -1,9 +1,33 @@
+#!/usr/bin/python
+# -*- coding: latin-1 -*-
+
+"""
+ * \copyright Copyright 2018 André Grüning <libredcc@email.de>
+ *
+ * \license
+ * This file is part of LibreDCC
+ *
+ * LibreDCC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * LibreDCC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with LibreDCC.  If not, see <http://www.gnu.org/licenses/>.
+ *
+"""
+
 import logging
 
 from enum import Enum
 
 from Block import Block
-from Resources import Signal
+from Points import Signal
 
 class Route :
     """Abstraction of a route.
@@ -44,7 +68,7 @@ class Route :
     def __str__(self) :
         # return "Route " + self.name + ": " + str(self.state) + ", "
         # + self.train
-        return "Route " + self.name + ": " + self.train
+        return "Route " + self.name + ": " + str(self.train)
 
     def lock(self) :
         """Locks resources in the state required for the route.
@@ -86,7 +110,7 @@ class Route :
             return False
 
         # Starting signal available?
-        if self.down.upSignal.lock(self) is False :
+        if self.down.upSignal is not None and self.down.upSignal.lock(self) is False :
             logging.info("{} held by {}".format(self.down.upSignal, self.down.upSignal.owner))
             self.up.unlock(self)
             return False
@@ -94,16 +118,17 @@ class Route :
         # Interlocked resources available?
         if self.lock() is False:
             # logging done by lock().
-            self.down.upSignal.unlock(self)
+            if self.down.Signal is not None : self.down.upSignal.unlock(self)
             self.up.unlock(self)
                         
 
         self.train = train
 
         # Provide for signal fall.
-        self.up.downSensor.registerOnce(
-            lambda state : state == Sensor.State.ACTIVE,
-            self.down.upSignal.stop
+        if self.down.upSignal is not None :
+            self.up.downSensor.registerOnce(
+                lambda state : state == Sensor.State.ACTIVE,
+                self.down.upSignal.stop
             )
 
         # Provide for release when train in target block.
@@ -124,7 +149,8 @@ class Route :
     def release(self, dummy) :
 
         self.unlock()
-        self.down.upSignal.unlock(self)
+        if self.down.upSignal is not None :
+            self.down.upSignal.unlock(self)
         self.up.unlock(self)
         self.train = None
 

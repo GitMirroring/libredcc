@@ -2,10 +2,10 @@ import networkx as nx
 import matplotlib.pyplot as plt
 
 from SensorManager import SensorManager, Hsi88SensorManager
-#from AccessoryManager import AccessoryManager
+from Accessory import AccessoryManager
 from Block import Block
 from Route import Route
-from Resources import Points
+from Points import Points
 
 import logging
 
@@ -13,8 +13,8 @@ import logging
 logging.basicConfig(level=logging.DEBUG)
 
 sm = SensorManager()
-#sm = Hsi88SensorManager("/dev/ttyACM1")
-#am = AccessoryManager("/dev/ttyACM0")
+am = AccessoryManager()
+
 
 
 left = Block(

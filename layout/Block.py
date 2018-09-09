@@ -47,7 +47,7 @@ class Block :
             self.owner == None
             return True
         else :
-            logging.info("{} can't be unlocked by {}".format(self))
+            logging.info("{} can't be unlocked by {}".format(self, train))
             return False
 
     def __str__(self) :
