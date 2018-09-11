@@ -147,3 +147,12 @@ loop2right = Route(
 #main2right.set("Zug3")
 #left2main.release("Zug1")
 #left2main.set("Zug4")
+left.train = "Zug1"
+left.state = Block.State.OCCUPIED
+left2main.set()
+s3 = sm.provideSensor(3)
+s4 = sm.provideSensor(4)
+
+import Sensor
+s3.update(Sensor.Sensor.State.ACTIVE)
+s4.update(Sensor.Sensor.State.ACTIVE)

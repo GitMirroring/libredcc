@@ -126,7 +126,7 @@ class Signal(object) :
         self.owner = None
 
     def __str__(self) :
-        return "Signal " + self.name + ": " + str(self.owner) + ", " + str(self.aspect)
+        return "Signal " + self.name + ": " + str(self.owner) + ", " + str(self.__aspect)
 
     def lock(self, route) :
         """
