@@ -71,7 +71,7 @@ class Route :
         # + self.train
         return "Route(" + self.name + ", " + str(self.train) + ")"
 
-    def __lock(self) :
+    def __acquireResources(self) :
         """Locks resources in states required for the route.
         """
         locked = { r for r in self.interlocking.keys() if r.lock(self, self.interlocking[r]) == True }
@@ -93,20 +93,23 @@ class Route :
 
     def set(self) :
         """
-        set the route for the train in the down section
+        set the route for the train in the up direction
         """
 
         # Route available?
         if self.train is not None :
-            log.info("{} held by {}".format(self, self.train))
+            log.info("{} already set".format(self))
             return False
 
         # Does up block have a train?
         if self.down.state == Block.State.FREE or self.down.train is None :
-            log.info("Staring block {} does not have a train for {}".format(self.down, self))
+            log.info("Starting block {} does not have a train for {}".format(self.down, self))
             return False
             # Alternatively acquire the route for None, and do not set the sensor events?
         self.train = self.down.train
+
+
+        #acquired = set()
 
         # Target block available? 
         if self.up.reserve(train) == False :
@@ -115,41 +118,72 @@ class Route :
 
         # Starting signal available?
         if self.down.upSignal is not None and self.down.upSignal.lock(self) == False :
-            log.info("{} held by {}".format(self.down.upSignal, self.down.upSignal.owner))
+            log.info("{} held by other.".format(self.down.upSignal))
             self.up.release(self.train)
             self.train = None
             return False
 
         # Interlocked resources available?
-        if self.lock() is False:
-            # logging done by lock().
+        if self.__acquireResources() is False:
             if self.down.Signal is not None : self.down.upSignal.unlock(self)
             self.up.release(self.train)
             self.train = None
             return False
                         
-        # Provide for signal fall.
-        if self.down.upSignal is not None :
-            self.up.downSensor.registerOnce(
-                lambda state : state == Sensor.State.ACTIVE,
-                self.down.upSignal.stop
-            )
-        # Provide for advancing block state.
-        self.up.downSensor.registerOnce(
-            self.down.onEntering
+        # Provide for train leaving starting block:
+        self.up.downSensor.executeOnce(
+            self.down.onTrainLeaving
+        )
+        # Provide for train entering destination block:
+        self.up.downSensor.executeOnce(
+            self.up.onTrainEntering
+        )
+        # Provide for train having left starting block:
+        self.up.upSensor.executeOnce(
+            self.down.onTrainLeft
+        )
+        # Provide for train having entered destination block:
+        self.up.upSensor.executeOnce(
+            self.up.onTrainEntered
+        )
+        # Provide for reset of this route
+        self.up.upSensor.executeOnce(
+            self.reset
+        )
+        log.info("{} set".format(self))
+
+    def reset() :
+
+        # remove any pending actions if they haven't fired before:
+
+        XXXX
+
+        # Provide for train leaving starting block:
+        self.up.downSensor.executeOnce(
+            self.down.onTrainLeaving
+        )
+        # Provide for train entering destination block:
+        self.up.downSensor.executeOnce(
+            self.up.onTrainEntering
+        )
+        # Provide for train having left starting block:
+        self.up.upSensor.executeOnce(
+            self.down.onTrainLeft
+        )
+        # Provide for train having entered destination block:
+        self.up.upSensor.executeOnce(
+            self.up.onTrainEntered
+        )
+        # Provide for reset of this route
+        self.up.upSensor.executeOnce(
+            self.reset
         )
 
-        # Provide for release when train in target block.
-        self.up.upSensor.registerOnce(
-            lambda state : state == Sensor.State.ACTIVE,
-            self.release)
-        self.up.upSensor.registerOnce(
-            self.down.onExit
-            )
-        self.up.upSensor.registerOnce(
-            self.down.onEntered
-            )
-        log.info("{} set".format(self))
+        
+
+
+        
+        
         
     def unlock(self) :
         """TODO Naming is unfortunate -- as all other resources use this

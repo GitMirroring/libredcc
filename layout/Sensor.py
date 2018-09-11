@@ -37,9 +37,13 @@ class Sensor :
     def __init__(self, address) :
         """Create a new sensor with given hardware address.
         """
+
+        # static variables
         self.observers = set()
-        self.oneTimeObservers = set()
         self.address = address
+        self.oneTimeObservers = set()
+        # self.lock = threading.lock()
+
         # TODO register with sensor manager?
 
     def __str__(self) :
@@ -51,12 +55,18 @@ class Sensor :
         """
         self.observers.add(method)
 
-    def registerOnce(self, condition, method) :
+    def executeOnce(self, method) :
         """Register a (bound) method with one free parameter to
         recieve updates of this sensor. A registered method is
         executed and unregistered if its condition(value) evaluates to True.
         """
-        self.oneTimeObservers.add( (condition,method) )
+        self.oneTimeObservers.append(method)
+
+    def discardOnce(self, method) :
+
+        self.oneTimeObservers.discard(method)
+        
+        
 
     def update(self, value) :
         """1. Notify all registered observers of a new value of this
@@ -69,13 +79,17 @@ class Sensor :
 
         logging.debug("{} updated to {}".format(self, value))
         
-        for o in self.observers:
-            o(value)
+        for o in self.observers: o(value)
 
-        due = {o for o in self.oneTimeObservers if o[0](value) }
-        for o in due:
-            o[1]()
-        self.oneTimeObservers -= due
+        if value == Sensor.State.ACTIVE :
+            # avoid race condition in case one of the oneTimeObservers adds
+            # a oneTimeObserver to this Sensor. 
+            due = list(self.oneTimeObservers)
+            self.oneTimeObservers = ()
+
+            for o in due : o()
+            
+            
         
 
         
