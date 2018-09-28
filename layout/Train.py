@@ -1,0 +1,65 @@
+""" Create intermediate class that translates aspects to speeds?
+"""
+
+class Train() :
+
+    def __init__(self, name, loco) :
+
+        # convenience
+        self.name = name
+
+        # on creation:
+        self.loco = loco
+
+        # dynamic state:
+        # any?
+        self.block = None
+
+    def __repr__(self) :
+        sb = ["Train(", self.name, ",",
+             self.loco,
+             ")"]
+        return " ".join(sb)
+
+    def sightDistant() :
+
+        loco.speed = block.upSignal.aspect.value.distantSpeed
+
+    def sightSignal() :
+
+        loco.speed = block.upSignal.aspect.value.speed
+        if self.block.upSignal.aspect == Signal.Aspect.STOP :
+            self.block.upSignal.observeOneTime(self.sightSignal)
+            # TODO be sure to remove listener if the train is removed from the layout.
+
+    def entering(block) :
+        """ Called when this train enters a block.
+        """
+        self.block = block
+        self.sightDistant()
+        # add ourselves as a listener to the signal to receive signal updates!
+
+    def entered(block) :
+        """Called when this train has entered a block.
+        """
+        if self.block != block :
+            self.block = block
+            log.warn("{}: unexpectedly entered block.")
+
+        self.sightSignal()
+
+    def leaving(block) :
+        """Called when this train is leaving a block.
+        So far nothing to do -- no need to look back yet.
+        """
+        pass
+        # or remove yourself as an observer of the starting signal.
+
+    def left(block) :
+        """ called when this train has left a block
+        So far nothing to do --  o
+        """
+        pass
+        
+        
+    

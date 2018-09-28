@@ -24,6 +24,7 @@
 
 from enum import Enum
 from Common import *
+from Train import Train
 
 import logging as log
 
@@ -165,20 +166,21 @@ class Block :
     #     else :
     #         log.warn("{}: train has entered from wrong end.")
     #     self.onEntered()
-      
-
+  
     def onTrainEntering(self) :
         log.info("{}: train entering.".format(self)) # 
         if self.state != Block.State.RESERVED :
             log.warn("{}: Unexpected train entering.".format(self))
         self.state = Block.State.OCCUPIED
         # notify train of entering.? eg to look at signal and reduce
+        # self.train.entering(self)
 
     def onTrainEntered(self) :
         log.info("{}: Train is in.".format(self))
         if self.state != Block.State.OCCUPIED :
             log.warn("{}: train entered unexpectedly.".format(self))
         # notify train? to look at signal and stop?
+        #self.train.entered(self)
 
     def onTrainStarting(self) :
         """Do we need this event?
@@ -191,6 +193,7 @@ class Block :
             log.warn("{}: train leaving unexpectedly.".format(self))
         #startingSignal = self.signal[self.direction]
         #if startingSignal : startingSignal.stop()
+        self.train.leaving(self)
 
     def onTrainLeft(self) :
         log.info("Train {} has left {}.".format(self.train, self))
@@ -200,4 +203,5 @@ class Block :
         self.state = Block.State.FREE
         self.direction = Direction.UNKNOWN
         # notify train?
+        self.train.left(self) :
 

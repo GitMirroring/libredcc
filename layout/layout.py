@@ -17,10 +17,6 @@ am = AccessoryManager()
 
 ams = am
 
-
-
-    
-    
 L = nx.MultiDiGraph()
 L.add_nodes_from( [left, main, loop, right])
 

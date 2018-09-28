@@ -116,6 +116,24 @@ class Signal(object) :
         STOP = 0
         PROCEED = 1
 
+    def sightDistant(aspect) :
+        if aspect == Signal.STOP :
+            return Speed.SLOW
+        elif aspect == Signal.PROCEED :
+            return Speed.LINE
+        else :
+            log.warn("Unreadable aspect {}. Braking.".format(aspect)) :
+            return Speed.SLOW
+
+    def sightSignal(aspect) :
+        if aspect == Signal.STOP :
+            return Speed.STOP
+        elif aspect == Signal.PROCEED :
+            return Speed.LINE
+        else :
+            log.warn("Unreadable aspect {}. Emergency stop.".format(aspect) :
+            return Speed.EMERCENCY_STOP
+
     def __init__(self, name, lever, aspect=Aspect.UNKNOWN) :
 
         self.name = name
