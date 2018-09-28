@@ -36,7 +36,8 @@ from Sprog import Sprog
 from LocoManager import LocoManager, DCC_LocoManager
 from Accessory import AccessoryManager, DCC_AccessoryManager
 from SensorManager import SensorManager, Hsi88SensorManager
-from Points import Points, Signal
+from Points import Points
+from Signal import Signal
 from CommandStation import CommandStation
 
 from Block import Block
@@ -46,7 +47,6 @@ from Route import Route
 #lm = DCC_LocoManager(cs)
 #am = DCC_AccessoryManager(cs)
 #sm = Hsi88SensorManager("/dev/ttyACM1")
-
 
 #cs.power(True)
 #lm.start()
@@ -76,8 +76,14 @@ w2 = Points("W2", lever11)
 A = Signal("A", lever7)
 F = Signal("F", lever10)
 
+N1 = Signal("N1")
+N2 = Signal("N2")
 
+P1 = Signal("P1")
+P2 = Signal("P2")
 
+LeftEnd = Signal("Left Buffer Stop")
+RightEnd = Signal("Right Buffer Stop")
 
 w1.state = Points.State.STRAIGHT # Why six time on log?
 w2.state = Points.State.STRAIGHT
@@ -86,32 +92,33 @@ left = Block(
     name="Left",
     downSensor = sm.provideSensor(1),
     upSensor = sm.provideSensor(2),
-    upSignal = A
+    upSignal = A,
+    downSignal = LeftEnd
 )
 
 main = Block(
     name="Main",
     downSensor = sm.provideSensor(3),
     upSensor = sm.provideSensor(4),
-#     downSignal = am.provideSignal("P1", None),
-#     upSignal = am.provideSignal("N1", None),
+    upSignal = N1,
+    downSignal = P1
  )
 
 loop = Block(
     name="Loop",
     downSensor = sm.provideSensor(5),
     upSensor = sm.provideSensor(6),
-#     downSignal = am.provideSignal("P2", None),
-#     upSignal = am.provideSignal("N2", None)
+    upSignal = N2,
+    downSignal = P2
  )
 
 right = Block(
     name="Right",
     downSensor = sm.provideSensor(7),
     upSensor = sm.provideSensor(8),
-    downSignal = F
+    upSignal = RightEnd,
+    downSignal = F,
 )
-
 
 left2main = Route(
     name = "left2main",
@@ -141,14 +148,14 @@ loop2right = Route(
     interlocking = {w2: Points.State.THROWN }
 )
 
-
 #left2main.set("Zug1")
 #left2loop.set("Zug2")
 #main2right.set("Zug3")
 #left2main.release("Zug1")
 #left2main.set("Zug4")
-left.train = "Zug1"
-left.state = Block.State.OCCUPIED
+
+left.reserve("Zug1")
+
 left2main.set()
 s3 = sm.provideSensor(3)
 s4 = sm.provideSensor(4)
@@ -156,3 +163,22 @@ s4 = sm.provideSensor(4)
 import Sensor
 s3.update(Sensor.Sensor.State.ACTIVE)
 s4.update(Sensor.Sensor.State.ACTIVE)
+
+left.reserve("Zug2")
+left2loop.set()
+
+s5 = sm.provideSensor(5)
+s6 = sm.provideSensor(6)
+
+s5.update(Sensor.Sensor.State.ACTIVE)
+s6.update(Sensor.Sensor.State.ACTIVE)
+
+loop2right.set()
+
+s7 = sm.provideSensor(7)
+s8 = sm.provideSensor(8)
+
+s7.update(Sensor.Sensor.State.ACTIVE)
+s8.update(Sensor.Sensor.State.ACTIVE)
+
+

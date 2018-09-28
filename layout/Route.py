@@ -28,7 +28,7 @@ import logging as log
 from enum import Enum
 
 from Block import Block
-from Points import Signal
+from Signal import Signal
 
 class Route :
     """Abstraction of a route.
@@ -50,13 +50,13 @@ class Route :
         @param interlocking is a dict whose keys are layout resources
         and whose values describe the state that these resouces must
         have: For a route to be set, the call of lock(value) must return
-        True. 
+        True for all resources.
         """
 
         # For human convenience
         self.name = name
 
-        # Fields fixed a construction
+        # Fields fixed at construction
         self.down = down
         self.up = up
         self.interlocking = interlocking
@@ -66,15 +66,13 @@ class Route :
         # Dynamic fields
         self.train = None
 
-    def __str__(self) :
-        # return "Route " + self.name + ": " + str(self.state) + ", "
-        # + self.train
+    def __repr__(self) :
         return "Route(" + self.name + ", " + str(self.train) + ")"
 
     def __acquireResources(self) :
-        """Lock resources in states required as per the interlocking table
+        """Lock resources in states required as per the interlocking table.
         """
-        # not sure whether this works:
+        # not sure whether this works -- I think it does
         locked = [ lambda : r.unlock(self) for r in self.interlocking.keys() if r.lock(self, self.interlocking[r]) == True ]
         self.acquired.extend(locked)
 
@@ -82,12 +80,13 @@ class Route :
         if len(locked) == len(self.interlocking) :
             return True
         else:
-            log.debug("{}: Could not interlock all resources.")
+            log.debug("{}: Could not lock all resources.")
             return False
 
     def set(self) :
         """
-        set the route for the train in the up direction
+        Set the route in the up direction for the train that is or
+        will be in the starting block. 
         """
 
         # Route available?
@@ -95,7 +94,7 @@ class Route :
             log.info("{} already set".format(self))
             return False
 
-        # Does down block have a train?
+        # Does starting the block have a train?
         if self.down.state == Block.State.FREE or self.down.train is None :
             log.info("Starting {} does not have a train for {}".format(self.down, self))
             return False
@@ -105,10 +104,11 @@ class Route :
 
         # Target block available? 
         if self.up.reserve(self.train) == False :
-            log.info("{} held by {}.".format(self.up, self.train))
+            log.info("{} not available.".format(self.up))
             self.reset()
             return False
         else :
+            # register reservered block for later release.
             self.acquired = [lambda : self.up.unreserve(self.train)]
 
         # Starting signal available?
@@ -118,6 +118,8 @@ class Route :
                 self.reset()
                 return False
             else :
+                # TODO: set signal to stop aspect?
+                # register to be released at later stage.
                 self.acquired.append(lambda :self.down.upSignal.unlock(self))
 
         # Interlocked resources available?
@@ -125,20 +127,19 @@ class Route :
             self.reset()
             return False
         else:
-            # __aquireResource add items to acquired itself
+            # __aquireResource adds items to self.acquired itself
             pass
                         
-        # Provide for train leaving starting block:
-        # Provide for train entering destination block:
+        # Provide for train leaving starting block.
+        # Provide for train entering destination block.
         self.up.downSensor.executeOnActive(
             self.down.onTrainLeaving,
             self.up.onTrainEntering,
-            #self.down.upSignal.stop
         )
 
-        # Provide for train having left starting block:
-        # Provide for train having entered destination block:
-        # Provide for reset of this route
+        # Provide for train having left starting block.
+        # Provide for train having entered destination block.
+        # Provide for reset of this route.
         self.up.upSensor.executeOnActive(
             self.down.onTrainLeft,
             self.up.onTrainEntered,
@@ -160,6 +161,7 @@ class Route :
         )
         for release in reversed(self.acquired) : release()
         self.train = None
+        self.acquired = None
 
         log.info("{} reset.".format(self))
 

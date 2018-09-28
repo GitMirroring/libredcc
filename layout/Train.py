@@ -2,8 +2,13 @@
 """
 
 class Train() :
+    """Abstraction of a train. 
+    A train must have a loco.
+    """
 
     def __init__(self, name, loco) :
+        """Create a new train. The trains has a name and a loco
+        """
 
         # convenience
         self.name = name
@@ -13,7 +18,7 @@ class Train() :
 
         # dynamic state:
         # any?
-        self.block = None
+        # self.block = None
 
     def __repr__(self) :
         sb = ["Train(", self.name, ",",
@@ -36,17 +41,18 @@ class Train() :
         """ Called when this train enters a block.
         """
         self.block = block
-        self.sightDistant()
-        # add ourselves as a listener to the signal to receive signal updates!
+        signalledSpeed = self.block.upSignal.sightDistant()
+        log.info("Signalled Speed: {}".format(signalledSpeed)
+        # add ourselves as a listener to the signal to receive signal updates
 
     def entered(block) :
-        """Called when this train has entered a block.
+        """Called when thistrain has entered a block.
         """
         if self.block != block :
             self.block = block
-            log.warn("{}: unexpectedly entered block.")
+            log.warn("{}: Unexpectedly entered block.")
 
-        self.sightSignal()
+        self.block.upSignal.sight()
 
     def leaving(block) :
         """Called when this train is leaving a block.

@@ -30,7 +30,9 @@ import logging as log
 
 class Block :
     """Abstraction of a block: A block is a section of track that can
-    hold one and only one train.  
+    hold one and only one train (at least in first approximation, eg
+    excluding permissive working or entering an occupied block under
+    caution).
     """
     class State(Enum) :
         """ States the block can be in.
@@ -43,15 +45,22 @@ class Block :
                  name, 
                  downSensor,
                  upSensor,
-                 downSignal = None,
-                 upSignal = None) :
+                 downSignal,
+                 upSignal) :
         """
-        Each block has an orientation given by its down and its up end
+        A strech of treck that can only be occupid by one and only one
+        train.
+        For automation purpuse, each block needs to have
+        - signals at both ends -- these can be virtual
+        - point sensors at both ends
+
+        Each block has an orientation given by its down and its up
+        end: The direction from down to up we define as Common.FORWARDS.
         (British way of designating directions of railway lines). 
-        It may have signals at its up and down end. 
+
         For automatic working, it needs to have a point sensor at its
         up and down ends -- the sensor can in fact be the same for the
-        and down ends, and in that case shoud sit in the middle
+        and down ends, and in that case should sit in the middle
         of the block -- so that a train stopping at the sensor does
         not foul another block.
         """
@@ -65,12 +74,14 @@ class Block :
         self.downSignal = downSignal
         self.upSignal = upSignal
 
-        # dynamic properties
+        # dynamic properties:
         self.train = None;
         self.state = Block.State.FREE
-        self.direction = Direction.UNKNOWN
+
+        # direction the block is being used in
+        self.direction = Direction.UNKNOWN 
         
-    def __str__(self) :
+    def __repr__(self) :
         sb = [ "Block(",  self.name , ", ",
                str(self.state), ", ",
                str(self.train), ", ",
@@ -79,7 +90,13 @@ class Block :
             
     def lock(self, train, v) :
         """
-        acquire the block in a certain state for interlocking
+        Reserve the block for train in state v.
+        This successed if the block is in the requested state and does
+        not have a train allocated.
+
+        TODO this is probably not required -- delete?
+        Probalby only needed if we cross a block in the course of a
+        route a need to make sure it is not allocated to another train.
         """
         if self.train is not None :
             log.info("{} held by other train.".format(self))
@@ -89,11 +106,12 @@ class Block :
             return False
         else :
             self.train = train
-            log.debug("{} locked for {}".format(self, train))
+            log.debug("{} locked.".format(self, train))
             return True
 
     def unlock(self, train) :
         """ Undo a previous locking of this block
+        TODO: needed? 
         """
         if self.train == train :
             self.train = None
@@ -105,6 +123,8 @@ class Block :
     def reserve(self, train, direction = Direction.FORWARDS) :
         """
         Reserve the block as destination for train.
+        To succeed the block must be FREE at the time of calling and
+        not being held by another train.
         """
         if self.train is not None:
             log.info("{} held by other train.".format(self))
@@ -168,19 +188,22 @@ class Block :
     #     self.onEntered()
   
     def onTrainEntering(self) :
+        """Function triggers other actions that happens when a train
+        enters this block. A route registers this function with the
+        entry sensor for the corresponding direction.
+        """
         log.info("{}: train entering.".format(self)) # 
         if self.state != Block.State.RESERVED :
             log.warn("{}: Unexpected train entering.".format(self))
         self.state = Block.State.OCCUPIED
-        # notify train of entering.? eg to look at signal and reduce
-        # self.train.entering(self)
+        self.train.entering(self)
 
     def onTrainEntered(self) :
         log.info("{}: Train is in.".format(self))
         if self.state != Block.State.OCCUPIED :
             log.warn("{}: train entered unexpectedly.".format(self))
         # notify train? to look at signal and stop?
-        #self.train.entered(self)
+        self.train.entered(self)
 
     def onTrainStarting(self) :
         """Do we need this event?
@@ -188,20 +211,20 @@ class Block :
         pass
 
     def onTrainLeaving(self) :
-        log.info("{}: train leaving.".format(self))
+        log.info("{}: Train leaving.".format(self))
         if self.state != Block.State.OCCUPIED :
             log.warn("{}: train leaving unexpectedly.".format(self))
+        self.upSignal.stop()
         #startingSignal = self.signal[self.direction]
-        #if startingSignal : startingSignal.stop()
-        self.train.leaving(self)
+        #self.train.leaving(self)
 
     def onTrainLeft(self) :
         log.info("Train {} has left {}.".format(self.train, self))
         if self.state != Block.State.OCCUPIED :
-            log.warn("{}: Unexpted exit.".format(self))
+            log.warn("{}: Unexpected exit.".format(self))
         self.train = None
         self.state = Block.State.FREE
         self.direction = Direction.UNKNOWN
         # notify train?
-        self.train.left(self) :
+        #self.train.left(self) 
 
