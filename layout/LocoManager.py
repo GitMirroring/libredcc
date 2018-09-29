@@ -26,6 +26,7 @@ from enum import Enum
 import itertools as it
 import threading
 import logging as log
+from Common import *
 
 import DCC
 
@@ -67,7 +68,14 @@ class Loco(object) :
         # fixed at construction time
         self.address = address
         # also holds the dynamic data
-        self.lm = lm 
+        self.lm = lm
+
+    def __repr__(self) :
+        sb = ["Loco(", self.name, 
+              ", addr=" + str(self.address),
+              ", speed=" + str(self.speed),
+              ", dir=" + str(self.dir)]
+        return "".join(sb)
 
 class LocoManager :
     """Abstraction of a loco manager. This is to be extended by more
@@ -97,6 +105,32 @@ class LocoManager :
         if key not in self.locos :
             self.locos[key] = Loco(name, self, address)
         return self.locos[key]
+
+class VirtualLocoManager(LocoManager) :
+
+    def __init__(self) :
+        LocoManager.__init__(self)
+        self.__speed = {}
+        self.__dir = {}
+
+    def get_speed(self, loco) :
+        if loco not in self.__speed :
+            self.__speed[loco] = -1
+        return self.__speed[loco]
+
+    def set_speed(self,loco, v) :
+        self.__speed[loco] = v
+        log.info("{}: set speed".format(repr(loco)))
+
+    def get_dir(self, loco) :
+        if loco not in self.__dir :
+            self.__dir[loco] = Direction.UNKNOWN
+        return self.__dir[loco]
+
+    def set_dir(self, loco, dir) :
+        self.__dir[loco] = dir
+        log.info("{}: set direction".format(repr(loco)))
+
 
 class DCC_LocoManager(LocoManager) :
     """

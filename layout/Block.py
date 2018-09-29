@@ -87,6 +87,9 @@ class Block :
                str(self.train), ", ",
                str(self.direction), ")"]
         return "".join(sb)
+
+    def __str__(self) :
+        return "Block({})".format(self.name)
             
     def lock(self, train, v) :
         """

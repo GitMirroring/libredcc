@@ -1,71 +1,67 @@
-""" Create intermediate class that translates aspects to speeds?
+""" 
+TODO: Create intermediate class that translates aspects to speeds?
+TODO: Create a Driver class?
 """
+
+import logging as log
+
 
 class Train() :
     """Abstraction of a train. 
-    A train must have a loco.
     """
 
-    def __init__(self, name, loco) :
-        """Create a new train. The trains has a name and a loco
+    def __init__(self, name) :
+        """Create a new train. 
         """
 
         # convenience
         self.name = name
 
         # on creation:
-        self.loco = loco
+        # self.loco = loco
+        self.driver = None
 
         # dynamic state:
         # any?
-        # self.block = None
+        self.block = None
 
     def __repr__(self) :
-        sb = ["Train(", self.name, ",",
-             self.loco,
-             ")"]
+        sb = ["Train(", self.name,
+              ",", str(self.block),
+              ")"]
         return " ".join(sb)
 
-    def sightDistant() :
+    def __str__(self) :
+        return "Train({})".format(self.name)
 
-        loco.speed = block.upSignal.aspect.value.distantSpeed
+    def addDriver(self, driver) :
+        self.driver = driver
 
-    def sightSignal() :
-
-        loco.speed = block.upSignal.aspect.value.speed
-        if self.block.upSignal.aspect == Signal.Aspect.STOP :
-            self.block.upSignal.observeOneTime(self.sightSignal)
-            # TODO be sure to remove listener if the train is removed from the layout.
-
-    def entering(block) :
+    def entering(self, block) :
         """ Called when this train enters a block.
         """
         self.block = block
-        signalledSpeed = self.block.upSignal.sightDistant()
-        log.info("Signalled Speed: {}".format(signalledSpeed)
-        # add ourselves as a listener to the signal to receive signal updates
+        if self.driver : self.driver.sightDistant(self.block.upSignal.aspect)
 
-    def entered(block) :
-        """Called when thistrain has entered a block.
+    def entered(self, block) :
+        """Called when this train has entered a block.
         """
         if self.block != block :
             self.block = block
             log.warn("{}: Unexpectedly entered block.")
 
-        self.block.upSignal.sight()
+        if self.driver: self.driver.sightSignal(self.block.upSignal.aspect)
 
-    def leaving(block) :
+    def leaving(self, block) :
         """Called when this train is leaving a block.
         So far nothing to do -- no need to look back yet.
         """
         pass
         # or remove yourself as an observer of the starting signal.
+        # that has to happen earlier!
 
-    def left(block) :
+    def left(self, block) :
         """ called when this train has left a block
-        So far nothing to do --  o
+        So far nothing to do
         """
         pass
-        
-        
-    

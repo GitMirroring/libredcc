@@ -33,12 +33,14 @@ log.warn("Warn message")
 import Common
 
 from Sprog import Sprog
-from LocoManager import LocoManager, DCC_LocoManager
+from LocoManager import VirtualLocoManager, DCC_LocoManager
 from Accessory import AccessoryManager, DCC_AccessoryManager
 from SensorManager import SensorManager, Hsi88SensorManager
 from Points import Points
 from Signal import Signal
 from CommandStation import CommandStation
+from Train import Train
+from Driver import Driver, AutoDriver
 
 from Block import Block
 from Route import Route
@@ -53,7 +55,7 @@ from Route import Route
 #sm.start()
 
 
-vlm = LocoManager()
+vlm = VirtualLocoManager()
 vam = AccessoryManager()
 vsm = SensorManager()
 
@@ -154,7 +156,18 @@ loop2right = Route(
 #left2main.release("Zug1")
 #left2main.set("Zug4")
 
-left.reserve("Zug1")
+
+driver1 = AutoDriver("driver1", stainz)
+driver2 = AutoDriver("driver2", e3)
+
+
+zug1 = Train("Zug1")
+zug2 = Train("Zug2")
+
+zug1.addDriver(driver1)
+zug2.addDriver(driver2)
+
+left.reserve(zug1)
 
 left2main.set()
 s3 = sm.provideSensor(3)
@@ -164,7 +177,7 @@ import Sensor
 s3.update(Sensor.Sensor.State.ACTIVE)
 s4.update(Sensor.Sensor.State.ACTIVE)
 
-left.reserve("Zug2")
+left.reserve(zug2)
 left2loop.set()
 
 s5 = sm.provideSensor(5)
