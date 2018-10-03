@@ -40,6 +40,16 @@ class Lever(object) :
         PULLED = 1
         UNKNOWN = -1
 
+        @staticmethod
+        def invert(do_it, state) :
+            """If inv is true, swap states PULLED and RELEASED,
+               otherwise just return the state. 
+            """
+            if not do_it : return state
+            elif state == Lever.State.RELEASED : return Lever.State.PULLED
+            elif state == Lever.State.PULLED : return Lever.State.RELEASED
+            else : return state
+
     def __init__(self, am, address, invert = False, state = State.UNKNOWN) :
         """Create a new lever connected to AccessoryManager am. Invert
         determins whether the meanings of PULLED and RELEASED are
@@ -68,23 +78,10 @@ class Lever(object) :
         """
         log.debug("Lever requested state: {}".format(v))
 
-        if not self.invert :
-            _v = v
-        else :
-            if v == Lever.State.PULLED :
-                _v = Lever.State.RELEASED
-            elif v == Lever.State.RELEASED :
-                _v = Lever.State.PULLED
-                
+        _v = Lever.State.invert(self.invert, v)
         _v = self.am.set(self, _v)
+        self.__state = Lever.State.invert(self.invert,_v)
 
-        if not self.invert :
-            self.__state = _v
-        else :
-            if _v == Lever.State.PULLED :
-                self.__state = Lever.State.RELEASED
-            elif _v == Lever.State.RELEASED :
-                self.__state = Lever.State.PULLED
         return self.__state
 
     def get(self) :
@@ -93,7 +90,6 @@ class Lever(object) :
         """
         return self.__state
     state = property(get, set, None, "Set the state of this lever.")
-
 
 class AccessoryManager :
     """
@@ -136,7 +132,28 @@ class DCC_AccessoryManager(AccessoryManager) :
         self.cs = cs
 
     def __repr__(self) :
-        return "DCC_AccessortManager()"
+        return "DCC_AccessortManager(cs={})".format(self.cs)
+
+    def provideLever(self, address, invert=False) :
+        """
+        provide a lever from this manager and check whether DCC
+        address is in range
+
+        TODO: better way to check and convert to integer?
+        """
+
+        try :
+            _address = int(str(address), 0)
+        except :
+            # couldn't convert address to an integer
+            _address = -1
+
+        if _address < 0 or _address > ( (1<<12) - 1) :
+            log.warn("<{}> is not a valid 11-bit DCC Basic Accessory address.".format(address))
+            return None
+        
+        return AccessoryManager.provideLever(self,_address, invert)
+
 
     def set(self, lever, state) :
         """Set the state of a lever on the layout.
@@ -163,3 +180,4 @@ class DCC_AccessoryManager(AccessoryManager) :
         self.cs.send(packet)
 
         return state
+

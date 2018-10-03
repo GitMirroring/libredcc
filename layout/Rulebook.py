@@ -22,12 +22,6 @@
  *
 """
 
-
-
-"""
-Rulebook
-"""
-
 from Signal import Signal
 from Common import Speed
 

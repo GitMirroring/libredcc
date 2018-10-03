@@ -115,7 +115,7 @@ class VirtualLocoManager(LocoManager) :
 
     def get_speed(self, loco) :
         if loco not in self.__speed :
-            self.__speed[loco] = -1
+            self.__speed[loco] = 0
         return self.__speed[loco]
 
     def set_speed(self,loco, v) :
@@ -124,7 +124,7 @@ class VirtualLocoManager(LocoManager) :
 
     def get_dir(self, loco) :
         if loco not in self.__dir :
-            self.__dir[loco] = Direction.UNKNOWN
+            self.__dir[loco] = Direction.FORWARDS
         return self.__dir[loco]
 
     def set_dir(self, loco, dir) :
