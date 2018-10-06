@@ -211,17 +211,18 @@ class DCC_LocoManager(LocoManager) :
         function packets of all registers locos in this LocoManager to
         the command station.
         """
-        self.thread = threading.Thread(target=__self.run,
-                             name=str(self.__class__),
+        self.thread = threading.Thread(
+            target=self.__run,
+            name=str(self.__class__),
         )
-        self.__running = True
+        self.running = True
         self.thread.start()
 
     def stop(self) :
         """Stop internal thread. Registered locos' packets are not
         longer send to the hardware.
         """
-        self.__running = False
+        self.running = False
         self.cs.dev.cancel_write()
         self.cs.dev.cancel_read()
         self.thread.join()
@@ -237,7 +238,7 @@ class DCC_LocoManager(LocoManager) :
 
         log.info("Thread {} starting.".format(self.thread.name))
 
-        while(self.__running) :
+        while(self.running) :
 
             with self.lock :
                 packets = self.packets.values()

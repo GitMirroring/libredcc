@@ -28,8 +28,11 @@ from Accessory import Lever
 import logging as log
 
 class MultiLockable() :
-    """Abstraction of a layout resource such as points that can be acquired and locked by multiple
-    users in the same state. 
+    """Abstraction of a layout resource such as points that can be
+    acquired and locked by *multiple users* in the *same* state. 
+
+    This is an abstract class, and it needs all extending classes to
+    have a set method.
     """
 
     def __init__(self) :
@@ -95,6 +98,8 @@ class Points(object, MultiLockable) :
 
         MultiLockable.__init__(self)
 
+        print self.lever
+
 
     def __repr__(self) :
         sb = ["Points(", str(self.name),
@@ -104,19 +109,20 @@ class Points(object, MultiLockable) :
               ")"]
         return ",".join(sb)
               
-    def set(self, state) :
+    def set(self, __state) :
         """
         Set this points to the given state.
         """
-        log.debug("Set {} to state {}".format(self, state))
-        if state == Points.State.STRAIGHT :
+
+        log.debug("Set {} to state {}".format(self, __state))
+        if __state == Points.State.STRAIGHT :
             self.lever.state = Lever.State.RELEASED
-            self.__state = state
-        elif state == Points.State.THROWN :
+            self.__state = __state
+        elif __state == Points.State.THROWN :
             self.lever.state = Lever.State.PULLED
-            self.__state = state
+            self.__state = __state
         else :
-            log.warn("Requested unknown state {} for {}.".format(state, self))
+            log.warn("{}: Requested unknown state {}.".format(state, self))
         return self.__state
     def get(self) :
         """ 

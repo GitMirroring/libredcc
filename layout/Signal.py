@@ -43,7 +43,7 @@ class Signal(object) :
     def __init__(self, name, lever=None, __aspect=Aspect.UNKNOWN) :
         """Create a signal with a human readable name that is
         connected to a lever to set and reset. 
-        Lever may be none to indicate a viritual signal.
+        Lever may be none to indicate a virtual signal.
         """
 
         # for convenience
