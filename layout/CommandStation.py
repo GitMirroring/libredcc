@@ -25,19 +25,23 @@
 import logging as log
 log.basicConfig(level=log.DEBUG)
 
-
 class CommandStation() :
+    """
+    Abstraction of a command station.
+    """
 
     def __init__(self) :
         pass
 
     def power(self, value) :
         """
+        switch the power state to value -- typically power can just be on and off.
         """
         log.debug("Setting power to {}.".format(value))
 
 
     def send(self, packet) :
         """
+        send a packet to the hardware.
         """
         # log.debug("Sending DCC packet <{}>.".format(packet))

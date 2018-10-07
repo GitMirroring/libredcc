@@ -31,8 +31,16 @@ import logging as log
 log.basicConfig(level=log.DEBUG)
 
 class Sprog(CommandStation) :
+    """
+    A command station based on the Sprog hardware.
+    See <URL>.
+    TODO: add URL of Sprog hardware and commands
+    """
 
     def __init__(self, device_name) :
+        """ Create a new Sprog command station with sprog connected on
+        the (virtual) serial port device_name.
+        """
         CommandStation.__init__(self)
         #AccessoryManager.__init__(self)
 
@@ -53,7 +61,9 @@ class Sprog(CommandStation) :
         self.lock = threading.Lock()
 
     def await_prompt(self) :
-        """TODO check for error messages!
+        """
+        Block (with timeout) on the serial port until we get a valid prompt.
+        TODO check for error messages!
         """
         # prompt ends in '> \r'
         prompt = self.dev.read_until('> ')
@@ -81,8 +91,15 @@ class Sprog(CommandStation) :
 
     def send(self, packet) :
         """
+        Send a DCC packet to the hardware.
+        Note: This function locks on this Commandstation so that
+        concurrent accesses to the port through send are handled
+        correctly.
+
+        @todo would be more efficient to always first wait on a prompt
+        and then send the new packet.
         """
-        CommandStation.send(self,packet)
+        CommandStation.send(self, packet)
 
         s = "O " + str(packet) + "\r"
         # log.debug("Packet to send: {}".format(s))
@@ -94,6 +111,13 @@ class Sprog(CommandStation) :
         return ok
 
     def power(self, value) :
+        """
+        Switch power. If value evaluated to True, power is switched
+        on; and off otherwise.
+
+        Locks on this command station to allow concurrent use of
+        functions power and send.
+        """
 
         CommandStation.power(self,value)
 
@@ -104,12 +128,6 @@ class Sprog(CommandStation) :
             self.dev.write(cmd)
             ok = self.await_prompt()
         return ok
-
-    #def ba(self, address, value) :
-    #    packet = DCC.BA_Packet(address, value)
-    #    self.send(packet)
-    #    self.send(DCC.Packet.IDLE)
-    #    self.send(packet)
 
 if __name__== "__main__" :
     cs = Sprog("/dev/ttyACM0")

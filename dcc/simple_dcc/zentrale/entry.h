@@ -14,15 +14,25 @@ private:
 public:
   static uint8_t num_entries; // = 0;
   Speed128 loco;
-  FuncOne func;
-  Entry(const uint8_t _addr) : addr(_addr), loco(_addr), func(_addr) {};
-  Entry(): Entry(0) {
+  FuncGroupOne func1;
+  FuncGroupTwo func2_low;
+  FuncGroupTwo func2_high;
+  Entry(const uint8_t _addr) :
+    addr(_addr),
+    loco(_addr),
+    func1(_addr),
+    func2_low(_addr, false),
+    func2_high(_addr, true)
+  {};
+Entry(): Entry(0) {
     num_entries++;
   };
   void commit() {
     if(this->addr != 0) {
       commit_packet(&(this->loco));
-      commit_packet(&(this->func));
+      commit_packet(&(this->func1));
+      commit_packet(&(this->func2_low));
+      commit_packet(&(this->func2_high));
     }
   }
   uint8_t getAddr() {
@@ -46,7 +56,9 @@ public:
     for(auto &e: entries)
       if(e.addr == 0) {
 	e.loco.set_short_addr(addr);
-	e.func.set_short_addr(addr);
+	e.func1.set_short_addr(addr);
+	e.func2_low.set_short_addr(addr);
+	e.func2_high.set_short_addr(addr);
 	e.addr = addr;
 	num_entries++;
 	return &e;

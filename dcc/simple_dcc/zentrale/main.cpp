@@ -95,25 +95,54 @@ int main(void) {
       if(current != NULL) {       // state: loco address is in use
 	switch(results.value) {
 	case KEY_0:
-	  current->func.toggle_function(0);
+	  current->func1.toggle_function(0);
 	  fputs("\nF0", s7);
 	  break;
 	case KEY_1:
-	  current->func.toggle_function(1);
+	  current->func1.toggle_function(1);
 	  fputs("\nF1", s7);
 	  break;
 	case KEY_2:
-	  current->func.toggle_function(2);
+	  current->func1.toggle_function(2);
 	  fputs("\nF2", s7);
 	  break;
 	case KEY_3:
-	  current->func.toggle_function(3);
+	  current->func1.toggle_function(3);
 	  fputs("\nF3", s7);
 	  break;
 	case KEY_4:
-	  current->func.toggle_function(4);
+	  current->func1.toggle_function(4);
 	  fputs("\nF4", s7);
 	  break;
+	case KEY_5:
+	  {
+	    char ch = current->func2_low.toggle_function(5);
+	    fputs("\nF5", s7);
+	    fputc(ch, s7);
+	    break;
+	  }
+	case KEY_6:
+	  { char ch = current->func2_low.toggle_function(6);
+	    fputs("\nF6", s7);
+	    fputc(ch, s7);
+	    break;
+	  }
+	case KEY_7:
+	  { char ch = current->func2_low.toggle_function(7);
+	  fputs("\nF7", s7);
+	  fputc(ch, s7);
+	  break;
+	  }
+	case KEY_8:
+	  { char ch = current->func2_high.toggle_function(9);
+	  fputs("\nF9", s7);
+	  fputc(ch, s7);
+	  break; }
+	case KEY_9:
+	  { char  ch = current->func2_high.toggle_function(10);
+	  fputs("\nF10", s7);
+	  fputc(ch, s7);
+	  break; }
 	case KEY_PLAY:
 	  current->loco.flip_dir();
 	  fputs("\nREV", s7);
@@ -189,6 +218,7 @@ int main(void) {
 	if(current != NULL) fprintf(s7, "\nA %2hhx", current->getAddr());
 	else fprintf(s7, "\nU %2hhx", addr);
 	break;
+	/*
       case KEY_5:
       case KEY_6:
       case KEY_7:
@@ -201,6 +231,7 @@ int main(void) {
 	commit_packet(&idle_packet);
 	commit_packet(&ba[n]);
 	break;
+	*/
       }
       irrecv.resume(); // Ready to receive the next IR packet.
     }

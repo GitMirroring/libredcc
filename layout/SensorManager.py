@@ -191,11 +191,11 @@ class Hsi88SensorManager(SensorManager) :
                         if self.state[module] & mask == 0 :
                             if sensorAddr in self.sensors:
                                 self.sensors[sensorAddr].update(Sensor.State.INACTIVE)
-                                logging.debug("Sensor {} inactive.".format(sensorAddr))
-                            else :
-                                if sensorAddr in self.sensors:
-                                    self.sensors[sensorAddr].update(Sensor.State.ACTIVE)
-                                    logging.debug("Sensor {} active.".format(sensorAddr))
+                            logging.debug("Sensor {} inactive.".format(sensorAddr))
+                        else :
+                            if sensorAddr in self.sensors:
+                                self.sensors[sensorAddr].update(Sensor.State.ACTIVE)
+                            logging.debug("Sensor {} active.".format(sensorAddr))
                     mask <<= 1
 
 
