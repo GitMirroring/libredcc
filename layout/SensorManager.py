@@ -27,8 +27,6 @@ from Sensor import Sensor
 import io
 import serial
 import logging
-import threading
-import atexit
 
 logging.basicConfig(level=logging.DEBUG)
 
@@ -109,7 +107,6 @@ class Hsi88SensorManager(SensorManager) :
         logging.debug("Setup Command: <{}>".format(setup_cmd))
         self.dev.write(setup_cmd)
 
-
         # process response
         setup = self.dev.read_until('\r').rstrip()
         logging.debug("Setup response: <{}>".format(setup))
@@ -140,7 +137,7 @@ class Hsi88SensorManager(SensorManager) :
         logging.info("Ended thread for <{}>.".format(self.__class__))
                 
 
-    def run(self) :
+    def __run(self) :
         """Side effect: sets timeout to infinite (ie blocking potentially
         forever)
         TODO: make it wait a long time and report that no data has
