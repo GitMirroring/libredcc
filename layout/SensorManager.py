@@ -61,15 +61,15 @@ class Hsi88SensorManager(SensorManager) :
     """
     Sensor manager for HSI88 S88 interface. Its hardware protocol is
     decomented at
-    <http://www.ldt-infocenter.com/dokuwiki/_media/de/anleitungen/hsi88_command-codes_de.pdf> 
+    <http://www.ldt-infocenter.com/dokuwiki/_media/de/anleitungen/hsi88_command-codes_de.pdf>
+
+    TODO: check wether thread safe when thread running and a new sensor is added?
     """
     
     def __init__(self, device_name) :
         """connect to HSI88 interface at device_name (eg /dev/ttyACM0)
         """
         SensorManager.__init__(self)
-
-        atexit.register(self.stop)
 
         self.dev = serial.Serial(device_name,
                                  9600,
@@ -84,7 +84,7 @@ class Hsi88SensorManager(SensorManager) :
         # Get HSI88 version -- just FYI
         self.dev.write("v\r")
         version = self.dev.read_until('\r')
-        logging.info("HSI88 Device Version: {}".format(version))
+        logging.info("HSI88 Device Version: <{}>".format(version))
 
         # Put into ASCII mode -- this is easier to parse than HEX mode.
         for i in range(2) :
@@ -106,7 +106,7 @@ class Hsi88SensorManager(SensorManager) :
 
         # send setup command
         setup_cmd = "s{:02x}{:02x}{:02x}\r".format(left,middle,right)
-        logging.debug("Setup Command: {}".format(setup_cmd))
+        logging.debug("Setup Command: <{}>".format(setup_cmd))
         self.dev.write(setup_cmd)
 
 
@@ -124,17 +124,21 @@ class Hsi88SensorManager(SensorManager) :
         self.state = reported * [0x0000]
 
     def start(self) :
+        self.running = True
+        atexit.register(self.stop)
         self.thread = threading.Thread(
-            target = self.run(),
+            target = self.run,
             name = str(self.__class__),
         )
-        self.running = True
         self.thread.start()
+        logging.info("Started thread for <{}>.".format(self.__class__))
 
     def stop(self) :
         self.running = False
         self.dev.cancel_read()
         self.thread.join()
+        logging.info("Ended thread for <{}>.".format(self.__class__))
+                
 
     def run(self) :
         """Side effect: sets timeout to infinite (ie blocking potentially
@@ -145,12 +149,15 @@ class Hsi88SensorManager(SensorManager) :
         TODO: introduce threading.
         """
 
-        logging.info("Starting thread for {}".format(str(type(self))))
+        logging.info("Starting thread for <{}>".format(self.__class__))
 
         self.dev.timeout = 120
 
-        while (self.running) :
+        while self.running :
             self.parseSensors()
+
+        logging.info("Ending thread for <{}>".format(self.__class__))
+
 
     def parseSensors(self) :
         """ 
@@ -159,17 +166,17 @@ class Hsi88SensorManager(SensorManager) :
         """
 
         response = self.dev.read_until('\r')
-        logging.debug("Sensor response: <{}>".format(response))
+        logging.debug("Sensor response: <{}>".format(response.strip()))
             
         # check sanity of response
         if response[0] != 'i' :
-            logging.warn("Sensor response does not start with 'i': {}".format(response[0]))
+            logging.warn("Sensor response does not start with 'i': <{}>".format(response[0]))
         num_modules = int(response[1:2], 16)
         
         # cut processed part of response
         response = response[3:-1]
-        if (len(response) % 6 != 0) or (len(response) // 6 != num_modules) :
-            logging.warn("Malformatted sensor response: {}".format(response))
+        if (len(response) % 6 != 0) : #or (len(response) // 6 != num_modules) :
+            logging.warn("Malformatted sensor response: <{}>".format(response))
             
         #  parse response into modules
         for i in range(0,len(response), 6) :
@@ -203,11 +210,13 @@ class Hsi88SensorManager(SensorManager) :
 
 if __name__== "__main__" :
 
-    sm = Hsi88SensorManager("/dev/ttyACM1")
-    sm.setup(1,2,3)
-    sm.provideSensor(0)
-    sm.provideSensor(15)
+    hsi88 = Hsi88SensorManager("/dev/ttyACM1")
+    hsi88.setup(1)
+    s0 = hsi88.provideSensor(0)
+    s15 = hsi88.provideSensor(15)
 
-    while(True) :
-        sm.parseSensors()
+    hsi88.start()
+
+    #while(True) :
+    #    sm.parseSensors()
 

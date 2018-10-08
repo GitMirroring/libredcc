@@ -47,6 +47,8 @@ lm = DCC_LocoManager(cs)
 am = DCC_AccessoryManager(cs)
 
 sm = Hsi88SensorManager("/dev/ttyACM1")
+sm.setup(1)
+
 
 lm.start()
 sm.start()

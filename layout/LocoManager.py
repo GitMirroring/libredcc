@@ -22,13 +22,15 @@
  *
 """
 
+from Common import *
+import DCC
+
+
 from enum import Enum
 import itertools as it
 import threading
 import logging as log
-from Common import *
-
-import DCC
+import atexit
 
 class Loco(object) :
     """
@@ -215,6 +217,7 @@ class DCC_LocoManager(LocoManager) :
             target=self.__run,
             name=str(self.__class__),
         )
+        atexit.register(self.stop)
         self.running = True
         self.thread.start()
 
