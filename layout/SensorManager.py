@@ -27,8 +27,6 @@ from Sensor import Sensor
 import io
 import serial
 import logging
-import threading
-import atexit
 
 logging.basicConfig(level=logging.DEBUG)
 
@@ -69,8 +67,6 @@ class Hsi88SensorManager(SensorManager) :
         """
         SensorManager.__init__(self)
 
-        atexit.register(self.stop)
-
         self.dev = serial.Serial(device_name,
                                  9600,
                                  timeout=1,
@@ -106,7 +102,7 @@ class Hsi88SensorManager(SensorManager) :
 
         # send setup command
         setup_cmd = "s{:02x}{:02x}{:02x}\r".format(left,middle,right)
-        logging.debug("Setup Command: {}".format(setup_cmd))
+        logging.debug("Setup command: {}".format(setup_cmd))
         self.dev.write(setup_cmd)
 
 
@@ -126,7 +122,7 @@ class Hsi88SensorManager(SensorManager) :
     def start(self) :
         self.thread = threading.Thread(
             target = self.run(),
-            name = str(self.__class__),
+            name = str(self.__class),
         )
         self.running = True
         self.thread.start()
@@ -145,7 +141,7 @@ class Hsi88SensorManager(SensorManager) :
         TODO: introduce threading.
         """
 
-        logging.info("Starting thread for {}".format(str(type(self))))
+        logging.info("Starting thread for <{}>".format(self.__class__))
 
         self.dev.timeout = 120
 
