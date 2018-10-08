@@ -50,7 +50,6 @@ class SensorManager :
         """provide a sensor with the given address. Subclass need to
         override this method to connect a sensor with the hardware.
         """
-
         if address not in self.sensors :
             self.sensors[address] = Sensor(address)
 
@@ -149,7 +148,6 @@ class Hsi88SensorManager(SensorManager) :
 
         while (self.running) :
             self.parseSensors()
-
 
     def parseSensors(self) :
         """ 

@@ -5,7 +5,6 @@ from SensorManager import SensorManager
 
 @pytest.fixture
 def sensor() :
-
     sm = SensorManager()
     print repr(sm), str(sm)
 
@@ -18,6 +17,9 @@ def sensor() :
 
 
 def test_sensor(sensor) :
+    """
+    also tests SensorManager
+    """
 
     test_sensor.count = 0
 
