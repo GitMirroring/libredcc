@@ -27,6 +27,7 @@ from Sensor import Sensor
 import io
 import serial
 import logging
+import threading
 
 logging.basicConfig(level=logging.DEBUG)
 
@@ -120,7 +121,7 @@ class Hsi88SensorManager(SensorManager) :
         # provide space for internal state of modules
         self.state = reported * [0x0000]
 
-    def start() :
+    def start(self) :
         self.thread = threading.Thread(
             target = self.run(),
             name = str(self.__class),
@@ -128,12 +129,12 @@ class Hsi88SensorManager(SensorManager) :
         self.running = True
         self.thread.start()
 
-    def stop() :
+    def stop(self) :
         self.running = False
         self.dev.cancel_read()
         self.thread.join()
 
-    def run() :
+    def run(self) :
         """Side effect: sets timeout to infinite (ie blocking potentially
         forever)
         TODO: make it wait a long time and report that no data has
