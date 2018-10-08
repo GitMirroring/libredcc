@@ -1,7 +1,7 @@
 from LocoManager import VirtualLocoManager, DCC_LocoManager
 from Common import *
 
-from test_CommandStation import cs
+from test_commandstation import cs
 
 import time
 

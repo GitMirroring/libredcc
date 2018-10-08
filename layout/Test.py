@@ -22,13 +22,10 @@
  *
 """
 import logging as log
-
 log.basicConfig(level=log.DEBUG, filename="layout.log")
 console = log.StreamHandler()
 console.setLevel(log.INFO)
 log.getLogger('').addHandler(console)
-
-log.warn("Warn message")
 
 import Common
 
@@ -48,6 +45,7 @@ from Route import Route
 cs = Sprog("/dev/ttyACM0")
 lm = DCC_LocoManager(cs)
 am = DCC_AccessoryManager(cs)
+
 sm = Hsi88SensorManager("/dev/ttyACM1")
 
 lm.start()
@@ -158,7 +156,7 @@ loop2right = Route(
 
 
 #driver2 = AutoDriver("driver2", stainz)
-Driver2 = AutoDriver("driver1", e3)
+driver1 = AutoDriver("driver1", e3)
 
 zug1 = Train("Zug1")
 #zug2 = Train("Zug2")
@@ -167,7 +165,6 @@ zug1.addDriver(driver1)
 #zug2.addDriver(driver2)
 
 left.reserve(zug1)
-
 left2main.set()
 
 #s3 = sm.provideSensor(3)

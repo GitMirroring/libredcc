@@ -1,5 +1,5 @@
 from Accessory import AccessoryManager, Lever, DCC_AccessoryManager
-from test_CommandStation import cs
+from test_commandstation import cs
 
 
 def test_lever_state() :

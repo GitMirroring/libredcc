@@ -28,6 +28,7 @@ import io
 import serial
 import logging
 import threading
+import atexit
 
 logging.basicConfig(level=logging.DEBUG)
 
@@ -67,6 +68,8 @@ class Hsi88SensorManager(SensorManager) :
         """connect to HSI88 interface at device_name (eg /dev/ttyACM0)
         """
         SensorManager.__init__(self)
+
+        atexit.register(self.stop)
 
         self.dev = serial.Serial(device_name,
                                  9600,
@@ -123,7 +126,7 @@ class Hsi88SensorManager(SensorManager) :
     def start(self) :
         self.thread = threading.Thread(
             target = self.run(),
-            name = str(self.__class),
+            name = str(self.__class__),
         )
         self.running = True
         self.thread.start()
