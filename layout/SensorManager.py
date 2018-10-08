@@ -49,7 +49,6 @@ class SensorManager :
         """provide a sensor with the given address. Subclass need to
         override this method to connect a sensor with the hardware.
         """
-
         if address not in self.sensors :
             self.sensors[address] = Sensor(address)
 
@@ -120,7 +119,7 @@ class Hsi88SensorManager(SensorManager) :
         # provide space for internal state of modules
         self.state = reported * [0x0000]
 
-    def start() :
+    def start(self) :
         self.thread = threading.Thread(
             target = self.run(),
             name = str(self.__class),
@@ -128,12 +127,12 @@ class Hsi88SensorManager(SensorManager) :
         self.running = True
         self.thread.start()
 
-    def stop() :
+    def stop(self) :
         self.running = False
         self.dev.cancel_read()
         self.thread.join()
 
-    def run() :
+    def run(self) :
         """Side effect: sets timeout to infinite (ie blocking potentially
         forever)
         TODO: make it wait a long time and report that no data has
@@ -148,7 +147,6 @@ class Hsi88SensorManager(SensorManager) :
 
         while (self.running) :
             self.parseSensors()
-
 
     def parseSensors(self) :
         """ 
