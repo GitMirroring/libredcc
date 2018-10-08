@@ -121,7 +121,7 @@ class Hsi88SensorManager(SensorManager) :
 
     def start(self) :
         self.thread = threading.Thread(
-            target = self.run(),
+            target = self.__run(),
             name = str(self.__class),
         )
         self.running = True
@@ -132,7 +132,7 @@ class Hsi88SensorManager(SensorManager) :
         self.dev.cancel_read()
         self.thread.join()
 
-    def run(self) :
+    def __run(self) :
         """Side effect: sets timeout to infinite (ie blocking potentially
         forever)
         TODO: make it wait a long time and report that no data has
